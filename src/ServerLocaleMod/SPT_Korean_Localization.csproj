@@ -6,9 +6,9 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <OutputType>Library</OutputType>
-        <Version>1.6.0</Version>
+        <Version>2.0.0</Version>
         <AssemblyName>SPT_Korean_Localization</AssemblyName>
-        <OutputPath>$(ArtifactsRoot)build\$(Configuration)\ServerLocaleMod\</OutputPath>
+        <OutputPath>$(ArtifactsRoot)build\$(Configuration)\ServerLocaleMod41\</OutputPath>
         <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 
         <!-- AssemblyInfo is kept in source for the SPT mod metadata. -->
@@ -24,11 +24,6 @@
         <PackageReference Include="SPTarkov.Common" Version="4.1.0" />
         <PackageReference Include="SPTarkov.DI" Version="4.1.0" />
         <PackageReference Include="SPTarkov.Server.Core" Version="4.1.0" />
-    </ItemGroup>
-
-    <!-- Copy locale data beside the server mod DLL. -->
-    <ItemGroup>
-        <None Include="locale\**\*" Exclude="locale\**\AGENTS.md;locale\**\CLAUDE.md;locale\kr-only.json" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 
 </Project>

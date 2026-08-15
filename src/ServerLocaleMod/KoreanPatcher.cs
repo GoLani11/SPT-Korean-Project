@@ -13,8 +13,8 @@ public record ModMetadata : IModMetadata
     public string Name { get; init; } = "SPT_Korean_Localization_(G&M)";
     public string Author { get; init; } = "Golani, Makina";
     public List<string>? Contributors { get; init; }
-    public SemanticVersioning.Version Version { get; init; } = new("1.6.0");
-    public SemanticVersioning.Range SptVersion { get; init; } = new("~4.1.0");
+    public SemanticVersioning.Version Version { get; init; } = new("2.0.0");
+    public SemanticVersioning.Range SptVersion { get; init; } = new("4.1.0");
     public bool HasPrepatcher { get; init; } = false;
     public List<string>? Incompatibilities { get; init; } = null;
     public Dictionary<string, SemanticVersioning.Range>? ModDependencies { get; init; } = null;
@@ -38,7 +38,7 @@ public class KoreanPatcher(
             // 한국어 로케일 데이터 가져오기
             if (!localeTable.Global.TryGetValue("kr", out var koreanLocale))
             {
-                logger.Error("기존 한국어 언어파일을 찾을 수 없습니다. .../SPT_Data/database/locales/global/kr.json 이 있는지 확인하세요.");
+                logger.Error("기존 한국어 언어파일을 찾을 수 없습니다. SPT_Runtime/SPT_Data/database/locales/global/kr.json을 확인하세요.");
                 return Task.CompletedTask;
             }
 
