@@ -19,6 +19,8 @@ dotnet build SPT-Korean-Project.sln -c Release -p:ClientReferenceSptRoot=<local 
 python -m unittest discover -s tests -p "test_*.py"
 ```
 
+For SPT 5.0, run `python tools/package_server_mod50.py` and then `tools/verify_server_mod50.py` against an isolated server copy. Neither command needs Windows, .NET Framework or a client installation. See [the 5.0 server mod](server-locale-5.0.md).
+
 ## Runtime and handoff verification
 
 Follow the [installation guide](releases/2.1.1-install.md), including backing up and removing previous Korean server modules and duplicate DLLs. Use the normal launcher. Verify adjacent language choices, immediate switching, persisted selection and the adjusted UI. Check the game BepInEx log for version 2.1.1 and locale initialization; individual UI fixes report enabled/unavailable/failed separately. Features absent on older games may be unavailable normally.
