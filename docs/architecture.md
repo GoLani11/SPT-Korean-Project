@@ -6,6 +6,8 @@
 
 The only distributed archive is `SPT-KR-2.1.1.zip`. It contains the plugin, a manifest, English/Korean/bilingual payloads and documentation under `BepInEx/plugins`. No server mod or status companion is built or shipped by this release path.
 
+SPT 5.0 uses a separate server mod, `src/ServerLocaleMod50` (version 2.2.0), because the IL2CPP client cannot load the net48 plugin and quest, dialogue and shop texts are no longer part of the global locale. See [the 5.0 server mod](server-locale-5.0.md).
+
 ## Locale flow
 
 The sibling `spt-korean-translate` generated outputs are the translation source. Nine explicit profiles select six payload sets; all supported 4.1 profiles share the verified 4.1.3 source, packaged under `locales/4.1.5`. Exact profiles take precedence. Unlisted stable 4.1.2+ patches below 4.2.0 can reuse the 4.1.5 profile only when the EFT build, installed English key/value set, payload integrity and native hooks match.

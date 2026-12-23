@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <RootNamespace>GoLani.KoreanLocalization</RootNamespace>
+        <AssemblyName>GoLani.KoreanLocalization.Server50</AssemblyName>
+        <Version>2.2.0</Version>
+        <Authors>Golani</Authors>
+        <Description>SPT 5.0 Korean localization server mod</Description>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        <BaseOutputPath>$(ArtifactsRoot)bin/ServerLocaleMod50/</BaseOutputPath>
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+        <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+        <Deterministic>true</Deterministic>
+        <DebugType>none</DebugType>
+        <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+        <!-- The server already ships these assemblies; the mod folder must contain only our DLL. -->
+        <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="SPTushonka.Common" Version="5.0.0" ExcludeAssets="runtime" />
+        <PackageReference Include="SPTushonka.DI" Version="5.0.0" ExcludeAssets="runtime" />
+        <PackageReference Include="SPTushonka.Server.Core" Version="5.0.0" ExcludeAssets="runtime" />
+    </ItemGroup>
+
+</Project>

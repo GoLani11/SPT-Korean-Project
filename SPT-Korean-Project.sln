@@ -31,6 +31,12 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ServerLocaleStatusContract"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShortNameContract", "tests\ShortNameContract\ShortNameContract.csproj", "{F4B77E7D-3B44-421D-BDE8-FB522131AA56}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ServerLocaleMod50", "src\ServerLocaleMod50\ServerLocaleMod50.csproj", "{90B60BD8-DA61-5679-B3B2-E33C021C5B56}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ServerLocale50Contract", "tests\ServerLocale50Contract\ServerLocale50Contract.csproj", "{95D0F49F-A3FF-5004-8AD0-FC114F807A55}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ServerLocale50Probe", "tests\ServerLocale50Probe\ServerLocale50Probe.csproj", "{A15004B3-394C-5A79-8930-FAB0F1789BD5}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -93,6 +99,18 @@ Global
 		{F4B77E7D-3B44-421D-BDE8-FB522131AA56}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F4B77E7D-3B44-421D-BDE8-FB522131AA56}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F4B77E7D-3B44-421D-BDE8-FB522131AA56}.Release|Any CPU.Build.0 = Release|Any CPU
+		{90B60BD8-DA61-5679-B3B2-E33C021C5B56}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{90B60BD8-DA61-5679-B3B2-E33C021C5B56}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{90B60BD8-DA61-5679-B3B2-E33C021C5B56}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{90B60BD8-DA61-5679-B3B2-E33C021C5B56}.Release|Any CPU.Build.0 = Release|Any CPU
+		{95D0F49F-A3FF-5004-8AD0-FC114F807A55}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{95D0F49F-A3FF-5004-8AD0-FC114F807A55}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{95D0F49F-A3FF-5004-8AD0-FC114F807A55}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{95D0F49F-A3FF-5004-8AD0-FC114F807A55}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A15004B3-394C-5A79-8930-FAB0F1789BD5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A15004B3-394C-5A79-8930-FAB0F1789BD5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A15004B3-394C-5A79-8930-FAB0F1789BD5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A15004B3-394C-5A79-8930-FAB0F1789BD5}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

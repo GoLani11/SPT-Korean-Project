@@ -6,7 +6,20 @@
 
 Golani가 제작하고 Gomeng이 배포를 돕는 SPT 한글화 프로젝트입니다. **`SPT-KR-2.1.1.zip` 하나**에 기본 한글판, 전체 한영 병기판과 한국어 UI 보정을 제공합니다.
 
-## 설치와 업데이트
+**SPT 5.0.0은 별도의 서버 모드(2.2.0)를 사용합니다.** 아래 [SPT 5.0](#spt-50) 항목을 따르세요. `SPT-KR-2.1.1.zip`은 5.0에서 작동하지 않습니다.
+
+## SPT 5.0
+
+5.0은 게임 구조가 바뀌어 클라이언트 플러그인 대신 **서버 모드 하나**(`SPT-KR-2.2.0-SPT5.0.zip`)로 한글화합니다. 전역 문구와 함께 퀘스트, 스토리 대화, 상점, 로그인 화면까지 적용합니다.
+
+1. 게임과 서버를 종료합니다.
+2. ZIP 안의 **SPT_Runtime 폴더를 `EscapeFromTarkov.exe`가 있는 게임 폴더로** 끌어다 놓습니다. 설치 위치는 `SPT_Runtime/user/mods/SPT-Korean`입니다.
+3. 서버를 실행해 "고라니 SPT 한글화 프로젝트가 정상적으로 적용되었습니다"라는 문구를 확인합니다.
+4. 게임의 `설정 > 게임 > 인터페이스 언어`에서 `한국어 (Korean)`를 선택합니다.
+
+게임 파일을 고치지 않으므로 `SPT-Korean` 폴더만 지우면 원래 한국어로 돌아갑니다. 한영 병기 모드와 UI 보정은 아직 5.0을 지원하지 않습니다. 실제 서버에서 전체 문구가 적용되는지는 자동으로 검증했지만, 게임 화면은 아직 확인하지 않았습니다. 구현과 검증 범위는 [5.0 서버 모드 문서](docs/server-locale-5.0.md)를 참고하세요.
+
+## 설치와 업데이트 (3.8.3~4.1.5)
 
 1. 게임과 서버를 종료합니다.
 2. 기존 서버 한글화 모드, 테스트용 서버 안내 모듈과 중복 클라이언트 DLL을 모드 검색 경로 밖에 백업한 후 제거합니다. 정확한 경로는 [설치 안내](docs/releases/2.1.1-install.md)를 따르세요.
@@ -43,6 +56,12 @@ python .\tools\package_release.py --spt-383-root D:\SPT_3.8.3 --spt-415-root D:\
 
 또는 `make-release-packages.bat`을 실행합니다. 결과는 `artifacts/release-2.1.1`에 저장되며 Git에 포함하지 않습니다. 배포 경로는 공통 ZIP 한 개를 생성하고, Windows 및 발견된 게임의 Unity Mono 환경에서 검증한 뒤 압축을 다시 풀어 검사합니다. 이전 서버 배포 프로젝트와 `package_release_versions.py`는 과거 구현이며 현재 릴리즈 경로가 아닙니다.
 
+SPT 5.0 서버 모드는 .NET 10 SDK와 Python만 있으면 빌드할 수 있습니다.
+
+```powershell
+python .\tools\package_server_mod50.py
+```
+
 An isolated **SPT 5.0 IL2CPP test plugin** and its build/verification command are
 documented in [the 5.0 locale probe guide](docs/client-locale-probe-5.0.md).
 It is separate from the stable release and only marks three Korean menu labels.
@@ -50,6 +69,8 @@ It is separate from the stable release and only marks three Korean menu labels.
 ## English
 
 Version 2.1.1 is prepared for publication. Install the single `SPT-KR-2.1.1.zip` by copying its BepInEx folder into the game root. Back up and remove the previous Korean server mod and duplicate plugin DLLs first. Both Korean and Korean–English modes are available in the native language setting. The matching local SPT server database is required. See the linked installation guide for supported profiles and verification limits.
+
+SPT 5.0.0 uses a separate server mod, `SPT-KR-2.2.0-SPT5.0.zip`. Copy its SPT_Runtime folder into the game root and select Korean in the game settings. Bilingual mode and UI adjustments are not available for 5.0 yet.
 
 ## 라이선스 및 제보
 
