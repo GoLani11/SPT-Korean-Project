@@ -10,14 +10,18 @@ import subprocess
 import time
 import zipfile
 
-from package_server_mod50 import ARCHIVE_NAME, MOD_FOLDER, MOD_VERSION, ROOT, SOURCES, run
+from package_server_mod50 import (
+    ARCHIVE_NAME, BILINGUAL_SOURCES, MOD_FOLDER, MOD_VERSION, ROOT, SOURCES, run
+)
 
 PROBE = ROOT / "tests/ServerLocale50Probe"
 PROBE_DLL = "ServerLocale50Probe.dll"
-LANGUAGE_NAME = "한국어 (Korean)"
+LANGUAGE_NAMES = {False: "한국어 (Korean)", True: "한국어 (한영 병기)"}
 
 
-def compare(report: dict, expected: dict[str, dict[str, str]]) -> dict[str, dict[str, int]]:
+def compare(
+    report: dict, expected: dict[str, dict[str, str]], bilingual: bool = False
+) -> dict[str, dict[str, int]]:
     """Every packaged text must be served exactly; other server keys are allowed.
 
     The server keeps the global locale case-insensitively, so source keys that differ only by case
@@ -37,11 +41,15 @@ def compare(report: dict, expected: dict[str, dict[str, str]]) -> dict[str, dict
         if wrong:
             raise SystemExit(f"{name}: {len(wrong)} texts are not served as packaged: {wrong[:5]}")
         result[name] = {"matched": len(texts), "served": len(served)}
-    if report["languages"].get("kr") != LANGUAGE_NAME:
+    if report["languages"].get("kr") != LANGUAGE_NAMES[bilingual]:
         raise SystemExit(f"Language name is {report['languages'].get('kr')!r}")
     if any(report["english"].get(key) == value for key, value in expected["menu"].items()):
         raise SystemExit("English locale was modified")
     return result
+
+
+def edition(source: str, bilingual: bool) -> str:
+    return "kr-en" if bilingual and source in BILINGUAL_SOURCES else "kr"
 
 
 def main() -> None:
@@ -50,6 +58,7 @@ def main() -> None:
     parser.add_argument("--server", required=True, help="server executable or DLL name inside --server-root")
     parser.add_argument("--dotnet", default=shutil.which("dotnet") or "dotnet", help=".NET 10 SDK executable")
     parser.add_argument("--package", type=Path, default=ROOT / f"artifacts/release-{MOD_VERSION}-spt5/{ARCHIVE_NAME}")
+    parser.add_argument("--bilingual", action="store_true", help="check the Korean-English edition")
     parser.add_argument("--timeout", type=int, default=240)
     args = parser.parse_args()
 
@@ -70,6 +79,8 @@ def main() -> None:
                 target = installed / Path(name).relative_to(MOD_FOLDER)
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(package.read(name))
+        if args.bilingual:
+            (installed / "config.json").write_text('{"bilingual": true}', encoding="utf-8")
         probe.mkdir(parents=True)
         shutil.copy2(ROOT / "artifacts/bin/ServerLocale50Probe/Release" / PROBE_DLL, probe)
 
@@ -92,9 +103,12 @@ def main() -> None:
                 time.sleep(1)
         report = json.loads((probe / "report.json").read_text(encoding="utf-8"))
         expected = {
-            name: json.loads((installed / f"locale/{name}.kr.json").read_text(encoding="utf-8")) for name in SOURCES
+            name: json.loads(
+                (installed / f"locale/{name}.{edition(name, args.bilingual)}.json").read_text(encoding="utf-8")
+            )
+            for name in SOURCES
         }
-        result = compare(report, expected)
+        result = compare(report, expected, args.bilingual)
     finally:
         if process is not None and process.poll() is None:
             process.terminate()

@@ -12,6 +12,8 @@
 
     <ItemGroup>
         <Compile Include="..\..\src\ServerLocaleMod50\LocalePatcher.cs" Link="LocalePatcher.cs" />
+        <Compile Include="..\..\src\ServerLocaleMod50\ModSettings.cs" Link="ModSettings.cs" />
+        <None Include="..\..\src\ServerLocaleMod50\config.json" Link="config.json" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 
 </Project>

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using SPTarkov.Common.Models.Logging;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.DI;
@@ -12,7 +13,7 @@ public record ModMetadata : IModMetadata
     public string Name { get; init; } = "SPT Korean Localization";
     public string Author { get; init; } = "Golani";
     public List<string>? Contributors { get; init; }
-    public SemanticVersioning.Version Version { get; init; } = new("2.2.0");
+    public SemanticVersioning.Version Version { get; init; } = new("2.3.0");
     public SemanticVersioning.Range SptVersion { get; init; } = new("~5.0.0");
     public bool HasPrepatcher { get; init; }
     public List<string>? Incompatibilities { get; init; }
@@ -34,6 +35,7 @@ public class KoreanLocalizationMod(
     : IOnLoad
 {
     private const string KoreanLocaleName = "한국어 (Korean)";
+    private const string BilingualLocaleName = "한국어 (한영 병기)";
 
     public Task OnLoadAsync(CancellationToken cancellationToken)
     {
@@ -58,13 +60,14 @@ public class KoreanLocalizationMod(
         var modDirectory = Path.GetDirectoryName(typeof(KoreanLocalizationMod).Assembly.Location)
             ?? throw new InvalidOperationException("모드 폴더를 찾을 수 없습니다.");
         var localeDirectory = Path.Combine(modDirectory, "locale");
+        var bilingual = ReadSettings(modDirectory).Bilingual;
 
         // Read everything first so a broken package never leaves a half-translated database.
-        var global = LocalePatcher.Load(localeDirectory, "global.kr.json");
-        var quests = LocalePatcher.Load(localeDirectory, "quests.kr.json");
-        var dialogue = LocalePatcher.Load(localeDirectory, "dialogue.kr.json");
-        var shop = LocalePatcher.Load(localeDirectory, "shop.kr.json");
-        var menu = LocalePatcher.Load(localeDirectory, "menu.kr.json");
+        var global = LocalePatcher.LoadSource(localeDirectory, "global", bilingual);
+        var quests = LocalePatcher.LoadSource(localeDirectory, "quests", bilingual);
+        var dialogue = LocalePatcher.LoadSource(localeDirectory, "dialogue", bilingual);
+        var shop = LocalePatcher.LoadSource(localeDirectory, "shop", bilingual);
+        var menu = LocalePatcher.LoadSource(localeDirectory, "menu", bilingual);
 
         if (!localeTable.Global.TryGetValue(LocalePatcher.KoreanLocaleId, out var koreanGlobal))
         {
@@ -86,7 +89,7 @@ public class KoreanLocalizationMod(
             LocalePatcher.OverlayMenu(koreanMenu, menu);
         }
 
-        localeTable.Languages[LocalePatcher.KoreanLocaleId] = KoreanLocaleName;
+        localeTable.Languages[LocalePatcher.KoreanLocaleId] = bilingual ? BilingualLocaleName : KoreanLocaleName;
 
         var questKeys = new HashSet<string>();
         foreach (var quest in templateTable.Quests.Values)
@@ -104,11 +107,24 @@ public class KoreanLocalizationMod(
 
         logger.Success("고라니 SPT 한글화 프로젝트가 정상적으로 적용되었습니다. 재밌는 SPT 되세요!");
         logger.Info(
-            $"적용한 항목: 전역 {global.Count}, 퀘스트 {questKeys.Count}/{quests.Count}, "
+            $"적용한 항목({(bilingual ? "한영 병기판" : "한글판")}): 전역 {global.Count}, 퀘스트 {questKeys.Count}/{quests.Count}, "
             + $"대화 {dialogueKeys.Count}/{dialogue.Count}, 상점 {shopCount}/{shop.Count}, 메뉴 {menu.Count}");
         WarnWhenIncomplete("퀘스트", questKeys.Count, quests.Count);
         WarnWhenIncomplete("대화", dialogueKeys.Count, dialogue.Count);
         WarnWhenIncomplete("상점", shopCount, shop.Count);
+    }
+
+    private ModSettings ReadSettings(string modDirectory)
+    {
+        try
+        {
+            return ModSettings.Load(modDirectory);
+        }
+        catch (JsonException exception)
+        {
+            logger.Warning($"{ModSettings.FileName} 형식이 잘못되어 한글판을 적용합니다: {exception.Message}");
+            return new ModSettings();
+        }
     }
 
     private void WarnWhenIncomplete(string source, int applied, int expected)

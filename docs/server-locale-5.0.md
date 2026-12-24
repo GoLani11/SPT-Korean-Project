@@ -18,11 +18,28 @@ patched values to the client, so one server mod covers all of them without clien
 | `shop.kr.json` | `ShopTable.Content.Locale["kr"]` | 2,062 |
 | `menu.kr.json` | `LocaleTable.Menu["kr"]["menu"]` | 24 |
 
+`global.kr-en.json` and `quests.kr-en.json` hold the Korean–English edition. The other three sources have
+no bilingual text and are shared by both editions.
+
+## Editions
+
+`config.json` in the mod folder selects the edition when the server starts:
+
+```json
+{ "bilingual": false }
+```
+
+`true` serves the bilingual files under the same `kr` locale and shows the language as
+`한국어 (한영 병기)`. The 4.x release registered a second `kr-en` language instead, but that relied on the
+client plugin to supply Korean fonts for the new language. Reusing `kr` keeps the font the game already
+assigns to Korean. The choice therefore applies to the whole server. A missing file means Korean only; a
+broken file logs a warning and also uses Korean only. Installing an update resets the file.
+
 ## Behavior
 
 - Runs at `OnLoadOrder.PostLoad + 1` and changes server memory only. `SPT_Data` files stay untouched,
   so removing the mod folder restores the official Korean.
-- All five payloads are read before anything is patched. If one is missing or empty, the mod logs the
+- All payloads of the selected edition are read before anything is patched. If one is missing or empty, the mod logs the
   error, leaves the official Korean in place and lets the server start.
 - Quest, dialogue and shop texts are written only to blocks that already own the key. Quests and
   dialogues added by other mods keep their own text.
@@ -30,8 +47,8 @@ patched values to the client, so one server mod covers all of them without clien
 - The game must be set to `한국어 (Korean)`. English and other languages are not modified.
 - The mod GUID stays `com.golani.korean` and the supported range is `~5.0.0`.
 
-Not included in 5.0 yet: the Korean–English bilingual mode, the English item-name headers used by the
-4.x payloads, and the client UI adjustments from `ClientModFixPlugin`.
+Not included in 5.0 yet: the client UI adjustments from `ClientModFixPlugin`. Unlike 4.x, the Korean
+edition has no English quest names or item-name headers; those appear only in the bilingual edition.
 
 ## Build and package
 
@@ -43,15 +60,16 @@ NuGet packages; no game installation is needed.
 python tools/package_server_mod50.py
 ```
 
-The command checks payload keys, key order and blanks against the pinned English inputs, runs
-`tests/ServerLocale50Contract`, builds the mod and writes a deterministic
-`artifacts/release-2.2.0-spt5/SPT-KR-2.2.0-SPT5.0.zip` with `SHA256SUMS.txt` and `verification.json`.
+The command checks payload keys, key order and blanks against the pinned English inputs, requires the
+bilingual files to keep every Korean text, runs `tests/ServerLocale50Contract`, builds the mod and writes a deterministic
+`artifacts/release-2.3.0-spt5/SPT-KR-2.3.0-SPT5.0.zip` with `SHA256SUMS.txt` and `verification.json`.
 The archive contains only `SPT_Runtime/user/mods/SPT-Korean`.
 
 ## Server verification
 
 ```text
 python tools/verify_server_mod50.py --server-root <isolated server copy> --server SPT.Server.exe
+python tools/verify_server_mod50.py --server-root <isolated server copy> --server SPT.Server.exe --bilingual
 ```
 
 The tool refuses a server that already has mods or profiles. It installs the ZIP and the test-only
@@ -61,6 +79,6 @@ server holds after loading. Both mod folders are removed afterwards.
 The server's global locale is case-insensitive. Two pairs of source keys differ only by case
 (`BossBoar`, `bossScourgeEventLab`), so 34,852 payload keys become 34,850 entries.
 
-Verified on 2026-12-23 with the server built from the 5.0.0 tag for linux-arm64 and `SPT_Data` from the
-official archive: all 51,919 packaged values matched. The prebuilt x64 server and rendered game screens
+Verified on 2026-12-24 with the server built from the 5.0.0 tag for linux-arm64 and `SPT_Data` from the
+official archive: all 51,919 values matched in both editions. The prebuilt x64 server and rendered game screens
 were not tested; check fonts, line wrapping and text overflow in the game before publishing.
