@@ -1,5 +1,11 @@
 # Status
 
+## SPT 5.0 localization 2.4.2 — 2026-12-24
+
+Item short names use the Korean of 4.x again. 863 names whose English did not change had become English in 5.0 (`루블` → `RUB`), and 117 new items with the same English name, mostly color variants, now match them. No other text changed. The texts come from `spt-korean-translate` branch `spt-5.0`, commit `7589cb38b0bfcc0f43725590eb949a1267477a46`.
+
+The isolated check with the official Windows x64 server matched all 51,919 packaged values in both languages and the answers to the game's requests. The contract project and all 16 Python tests pass, and the builds report zero warnings. The short names have not been checked on rendered game screens. No GitHub release, tag or upload was created.
+
 ## SPT 5.0 localization 2.4.1 — 2026-12-24
 
 Both editions follow the 4.x rules again. The Korean edition of 2.2.0–2.4.0 contained no English at all; it now shows quest names and objectives, item-description headers and raid exits with English, identical to the bilingual edition. New and renamed 5.0 exits, transit targets, taxi stops and prestige names received the English that the 4.x bilingual edition uses. Quest texts are the same in both editions, so the package has no `quests.kr-en.json` and the server shares one quest table.
