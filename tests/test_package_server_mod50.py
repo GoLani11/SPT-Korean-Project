@@ -71,36 +71,65 @@ class ServerMod50PackageTests(unittest.TestCase):
                 package.check_translations(self.root)
             path.write_bytes(original)
 
-    def test_archive_is_deterministic_and_stays_in_the_mod_folder(self):
-        payloads = {"mod.dll": b"dll", "locale/global.kr.json": b"{}"}
+    def test_archive_is_deterministic_and_stays_in_the_two_folders(self):
+        payloads = {
+            str(package.MOD_FOLDER / "mod.dll"): b"dll",
+            str(package.MOD_FOLDER / "locale/global.kr.json"): b"{}",
+            str(package.PLUGIN_FOLDER / package.PLUGIN_NAME): b"plugin",
+        }
         archives = [self.root / f"{index}.zip" for index in (1, 2)]
         for archive in archives:
             package.write_archive(archive, payloads)
             package.verify_archive(archive, payloads)
         self.assertEqual(archives[0].read_bytes(), archives[1].read_bytes())
         with zipfile.ZipFile(archives[0]) as archive:
-            self.assertTrue(all(name.startswith("SPT_Runtime/user/mods/SPT-Korean/") for name in archive.namelist()))
+            self.assertEqual({name.split("/")[0] for name in archive.namelist()}, {"SPT_Runtime", "BepInEx"})
         with self.assertRaises(SystemExit):
-            package.verify_archive(archives[0], {**payloads, "extra.txt": b""})
+            package.verify_archive(archives[0], {**payloads, "SPT_Runtime/extra.txt": b""})
+        for name in ("BepInEx/plugins/other.dll", "/etc/file", str(package.MOD_FOLDER / "../file")):
+            package.write_archive(archives[0], {name: b""})
+            with self.subTest(name), self.assertRaises(SystemExit):
+                package.verify_archive(archives[0], {name: b""})
 
     def test_versions_match(self):
         package.check_version_consistency()
 
     def test_server_comparison_detects_unserved_text(self):
         expected = {"menu": {"EXIT": "종료"}, "quests": {"q name": "퀘스트"}}
-        report = {
-            "menu": {"EXIT": "종료"}, "quests": {"q name": "퀘스트", "mod": "모드"},
-            "languages": {"kr": verify.LANGUAGE_NAMES[False]}, "english": {"EXIT": "EXIT"},
-        }
-        self.assertEqual(verify.compare(report, expected)["quests"], {"matched": 1, "served": 2})
-        with self.assertRaises(SystemExit):
-            verify.compare(report, expected, bilingual=True)
+        served = {"menu": {"EXIT": "종료"}, "quests": {"q name": "퀘스트", "mod": "모드"}}
+        self.assertEqual(verify.compare(served, expected)["quests"], {"matched": 1, "served": 2})
         case_pair = {**expected, "global": {"Role/Boss": "카반\n", "role/boss": "카반"}}
-        self.assertEqual(verify.compare({**report, "global": {"Role/Boss": "카반"}}, case_pair)["global"]["served"], 1)
+        self.assertEqual(verify.compare({**served, "global": {"Role/Boss": "카반"}}, case_pair)["global"]["served"], 1)
         with self.assertRaises(SystemExit):
-            verify.compare({**report, "global": {"Role/Boss": "Kaban"}}, case_pair)
+            verify.compare({**served, "global": {"Role/Boss": "Kaban"}}, case_pair)
         with self.assertRaises(SystemExit):
-            verify.compare({**report, "quests": {"q name": "Quest"}}, expected)
+            verify.compare({**served, "quests": {"q name": "Quest"}}, expected)
+
+    def test_report_must_contain_both_languages(self):
+        def texts(name):
+            other = {verify.OTHER_MOD_KEY: "모드"}
+            return {"global": {"a Name": name, **other}, "quests": {"q name": name, **other}, "menu": {"EXIT": "종료"}}
+
+        expected = {
+            "kr": {"global": {"a Name": "이름"}, "quests": {"q name": "이름"}, "menu": {"EXIT": "종료"}},
+            "kr-en": {"global": {"a Name": "이름 (Name)"}, "quests": {"q name": "이름 (Name)"}, "menu": {"EXIT": "종료"}},
+        }
+        report = {
+            "languages": {"en": "English", **verify.LANGUAGE_NAMES, "ru": "Русский"},
+            "english": {"EXIT": "EXIT"}, "kr": texts("이름"), "kr-en": texts("이름 (Name)"),
+        }
+        self.assertEqual(set(verify.check_report(report, expected)), {"kr", "kr-en"})
+        broken = {
+            "Korean only": {**report, "kr-en": texts("이름")},
+            "other mod": {**report, "kr-en": {**report["kr-en"], "quests": {"q name": "이름 (Name)"}}},
+            "name": {**report, "languages": {**report["languages"], "kr-en": "kr-en"}},
+            "order": {**report, "languages": {"kr-en": verify.LANGUAGE_NAMES["kr-en"], "kr": verify.LANGUAGE_NAMES["kr"]}},
+            "missing": {**report, "languages": {"kr": verify.LANGUAGE_NAMES["kr"]}},
+            "english": {**report, "english": {"EXIT": "종료"}},
+        }
+        for name, value in broken.items():
+            with self.subTest(name), self.assertRaises(SystemExit):
+                verify.check_report(value, expected)
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted. The bilingual server setting and the missing client plugin are superseded by 0008.
 
 ## Context
 

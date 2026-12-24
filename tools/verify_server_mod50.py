@@ -1,4 +1,4 @@
-"""Install the packaged mod into an isolated SPT 5.0 server and compare every served Korean text."""
+"""Install the packaged mod into an isolated SPT 5.0 server and compare every text of both languages."""
 from __future__ import annotations
 
 import argparse
@@ -6,8 +6,11 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import shutil
+import ssl
 import subprocess
 import time
+import urllib.error
+import urllib.request
 import zipfile
 
 from package_server_mod50 import (
@@ -16,12 +19,11 @@ from package_server_mod50 import (
 
 PROBE = ROOT / "tests/ServerLocale50Probe"
 PROBE_DLL = "ServerLocale50Probe.dll"
-LANGUAGE_NAMES = {False: "한국어 (Korean)", True: "한국어 (한영 병기)"}
+LANGUAGE_NAMES = {"kr": "한국어 (Korean)", "kr-en": "한국어 (한영 병기)"}
+OTHER_MOD_KEY = "korean-probe text"
 
 
-def compare(
-    report: dict, expected: dict[str, dict[str, str]], bilingual: bool = False
-) -> dict[str, dict[str, int]]:
+def compare(served_texts: dict, expected: dict[str, dict[str, str]]) -> dict[str, dict[str, int]]:
     """Every packaged text must be served exactly; other server keys are allowed.
 
     The server keeps the global locale case-insensitively, so source keys that differ only by case
@@ -29,7 +31,7 @@ def compare(
     """
     result = {}
     for name, texts in expected.items():
-        served = report[name]
+        served = served_texts[name]
         if name == "global":
             merged = {key.lower(): value for key, value in served.items()}
             accepted: dict[str, set[str]] = {}
@@ -41,15 +43,74 @@ def compare(
         if wrong:
             raise SystemExit(f"{name}: {len(wrong)} texts are not served as packaged: {wrong[:5]}")
         result[name] = {"matched": len(texts), "served": len(served)}
-    if report["languages"].get("kr") != LANGUAGE_NAMES[bilingual]:
-        raise SystemExit(f"Language name is {report['languages'].get('kr')!r}")
-    if any(report["english"].get(key) == value for key, value in expected["menu"].items()):
-        raise SystemExit("English locale was modified")
     return result
 
 
-def edition(source: str, bilingual: bool) -> str:
-    return "kr-en" if bilingual and source in BILINGUAL_SOURCES else "kr"
+def check_languages(languages: dict[str, str]) -> None:
+    """The game lists the languages in this order, so the bilingual edition must follow Korean."""
+    names = list(languages)
+    if {name: languages.get(name) for name in LANGUAGE_NAMES} != LANGUAGE_NAMES:
+        raise SystemExit(f"Language names differ: {languages}")
+    if names.index("kr-en") != names.index("kr") + 1:
+        raise SystemExit(f"Unexpected language order: {names}")
+
+
+def check_report(report: dict, expected: dict[str, dict[str, dict[str, str]]]) -> dict:
+    """Compare the database of the running server with the package."""
+    check_languages(report["languages"])
+    if any(report["english"].get(key) == value for key, value in expected["kr"]["menu"].items()):
+        raise SystemExit("English locale was modified")
+    result = {}
+    for language, texts in expected.items():
+        result[language] = compare(report[language], texts)
+        for source in ("global", "quests"):
+            if OTHER_MOD_KEY not in report[language][source]:
+                raise SystemExit(f"{language} {source}: a text added by another mod is missing")
+            if len(report[language][source]) != len(report["kr"][source]):
+                raise SystemExit(f"{language} {source}: number of texts differs from Korean")
+    return result
+
+
+def fetch(address: str, path: str, deadline: float) -> dict:
+    """Request a path of the game. The server signs its own certificate."""
+    context = ssl.create_default_context()
+    context.check_hostname = False
+    context.verify_mode = ssl.CERT_NONE
+    request = urllib.request.Request(f"https://{address}{path}", headers={"responsecompressed": "0"})
+    while True:
+        try:
+            with urllib.request.urlopen(request, timeout=30, context=context) as response:
+                answer = json.load(response)
+            break
+        except urllib.error.HTTPError:
+            raise
+        except OSError:
+            if time.monotonic() > deadline:
+                raise
+            time.sleep(1)
+    if answer.get("err"):
+        raise SystemExit(f"{path}: {answer}")
+    return answer["data"]
+
+
+def check_responses(address: str, expected: dict[str, dict[str, dict[str, str]]], deadline: float) -> None:
+    """Compare the language requests of the game with the package."""
+    check_languages(fetch(address, "/client/languages", deadline))
+    for language, texts in expected.items():
+        served = {
+            "global": fetch(address, f"/client/locale/{language}", deadline),
+            "menu": fetch(address, f"/client/menu/locale/{language}", deadline)["menu"],
+        }
+        compare(served, {name: texts[name] for name in served})
+
+
+def packaged_texts(locale_folder: Path) -> dict[str, dict[str, dict[str, str]]]:
+    """The bilingual edition has files only for sources that show English; the others are Korean."""
+    def read(name: str, language: str) -> dict[str, str]:
+        file = language if name in BILINGUAL_SOURCES else "kr"
+        return json.loads((locale_folder / f"{name}.{file}.json").read_text(encoding="utf-8"))
+
+    return {language: {name: read(name, language) for name in SOURCES} for language in LANGUAGE_NAMES}
 
 
 def main() -> None:
@@ -58,7 +119,6 @@ def main() -> None:
     parser.add_argument("--server", required=True, help="server executable or DLL name inside --server-root")
     parser.add_argument("--dotnet", default=shutil.which("dotnet") or "dotnet", help=".NET 10 SDK executable")
     parser.add_argument("--package", type=Path, default=ROOT / f"artifacts/release-{MOD_VERSION}-spt5/{ARCHIVE_NAME}")
-    parser.add_argument("--bilingual", action="store_true", help="check the Korean-English edition")
     parser.add_argument("--timeout", type=int, default=240)
     args = parser.parse_args()
 
@@ -76,11 +136,11 @@ def main() -> None:
     try:
         with zipfile.ZipFile(args.package) as package:
             for name in package.namelist():
+                if not PurePosixPath(name).is_relative_to(MOD_FOLDER):
+                    continue
                 target = installed / PurePosixPath(name).relative_to(MOD_FOLDER)
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(package.read(name))
-        if args.bilingual:
-            (installed / "config.json").write_text('{"bilingual": true}', encoding="utf-8")
         probe.mkdir(parents=True)
         shutil.copy2(ROOT / "artifacts/bin/ServerLocale50Probe/Release" / PROBE_DLL, probe)
 
@@ -102,13 +162,10 @@ def main() -> None:
                     raise SystemExit(f"Server did not finish loading; see {log_path}")
                 time.sleep(1)
         report = json.loads((probe / "report.json").read_text(encoding="utf-8"))
-        expected = {
-            name: json.loads(
-                (installed / f"locale/{name}.{edition(name, args.bilingual)}.json").read_text(encoding="utf-8")
-            )
-            for name in SOURCES
-        }
-        result = compare(report, expected, args.bilingual)
+        expected = packaged_texts(installed / "locale")
+        result = check_report(report, expected)
+        http = json.loads((root / "SPT_Data/configs/http.json").read_text(encoding="utf-8"))
+        check_responses(f"{http['ip']}:{http['port']}", expected, deadline)
     finally:
         if process is not None and process.poll() is None:
             process.terminate()

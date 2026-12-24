@@ -1,12 +1,12 @@
 # Status
 
-## SPT 5.0 server mod 2.3.0 — 2026-12-24
+## SPT 5.0 localization 2.4.0 — 2026-12-24
 
-`src/ServerLocaleMod50` localizes the official SPT 5.0.0 release from `spt-korean-translate` branch `spt-5.0`. The isolated server check compared all 51,919 packaged values (global, quests, dialogue, shop, menu) after loading in both the Korean and bilingual editions and found no mismatch. The contract project and six Python packaging tests pass, and the build reports zero warnings.
+`한국어 (한영 병기)` is now a second language in the game settings instead of a server-wide `config.json` switch. The package also contains the first SPT 5.0 client plugin, `src/ClientModFixPlugin50`. It gives bold Korean one consistent weight, shows the titles of prestige reward cards and makes room for two-line bilingual item names.
 
-The package was rebuilt and both editions rechecked with translation commit `be8a22f197446901efb2841df07bcdadbc279aa9`, which unifies wording across item categories, quests, dialogue and UI.
+The isolated check with the official Windows x64 server compared all 51,919 packaged values in both languages, a text added by another mod, and the answers to the game's language, global locale and menu requests. It found no mismatch. The contract project and all 16 Python tests pass, and the builds report zero warnings. The texts come from `spt-korean-translate` branch `spt-5.0`, commit `be8a22f197446901efb2841df07bcdadbc279aa9`.
 
-The check used a linux-arm64 build of the 5.0.0 server tag with the official `SPT_Data`. The prebuilt x64 server and the game screen were not tested. No GitHub release, tag or upload was created. The 2.1.1 client release is unchanged. See [the 5.0 server mod](../server-locale-5.0.md).
+The prestige cards and bold text were confirmed in the game with the Korean edition. The bilingual edition has not been checked on rendered game screens. No GitHub release, tag or upload was created. The 2.1.1 client release is unchanged. See [the 5.0 localization](../server-locale-5.0.md).
 
 ## 2.1.1 — 2026-09-15
 

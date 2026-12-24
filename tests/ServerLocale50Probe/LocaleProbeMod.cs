@@ -23,8 +23,27 @@ public record ProbeMetadata : IModMetadata
     public string License { get; init; } = "MIT";
 }
 
-/// <summary>Dumps the Korean texts the server is about to serve, after every other mod has loaded.</summary>
+/// <summary>Adds texts the way an item or quest mod does, between the two steps of the localization mod.</summary>
 [Injectable(TypePriority = OnLoadOrder.PostLoad + 1000)]
+public class OtherMod(LocaleTable localeTable, TemplateTable templateTable) : IOnLoad
+{
+    public const string TextKey = "korean-probe text";
+
+    public Task OnLoadAsync(CancellationToken cancellationToken)
+    {
+        localeTable.Global["kr"].AddTransformer(texts =>
+        {
+            texts![TextKey] = "다른 모드의 문구";
+            return texts;
+        });
+        templateTable.Quests.Values.First(quest => quest.Localization?.ContainsKey("kr") == true)
+            .Localization!["kr"][TextKey] = "다른 모드의 문구";
+        return Task.CompletedTask;
+    }
+}
+
+/// <summary>Dumps the texts of both Korean languages after every other mod has loaded.</summary>
+[Injectable(TypePriority = int.MaxValue)]
 public class LocaleProbeMod(
     LocaleService localeService,
     LocaleTable localeTable,
@@ -34,29 +53,11 @@ public class LocaleProbeMod(
 {
     public async Task OnLoadAsync(CancellationToken cancellationToken)
     {
-        var quests = new Dictionary<string, string>();
-        foreach (var quest in templateTable.Quests.Values)
-        {
-            Merge(quests, quest.Localization);
-        }
-
-        var dialogue = new Dictionary<string, string>();
-        foreach (var element in templateTable.Dialogue.Elements)
-        {
-            Merge(dialogue, element.LocalizationDictionary);
-        }
-
-        var shop = new Dictionary<string, string>();
-        Merge(shop, shopTable.Content.Locale);
-
         var report = new Dictionary<string, object>
         {
-            ["global"] = localeService.GetLocaleDb("kr"),
+            ["kr"] = Collect("kr"),
+            ["kr-en"] = Collect("kr-en"),
             ["english"] = localeService.GetLocaleDb("en"),
-            ["quests"] = quests,
-            ["dialogue"] = dialogue,
-            ["shop"] = shop,
-            ["menu"] = localeTable.Menu["kr"]["menu"],
             ["languages"] = localeTable.Languages,
         };
 
@@ -71,10 +72,39 @@ public class LocaleProbeMod(
         File.Move(temporary, Path.Combine(directory, "report.json"), overwrite: true);
     }
 
-    private static void Merge<TKey>(Dictionary<string, string> target, Dictionary<string, Dictionary<TKey, string>>? languages)
+    private Dictionary<string, object> Collect(string locale)
+    {
+        var quests = new Dictionary<string, string>();
+        foreach (var quest in templateTable.Quests.Values)
+        {
+            Merge(quests, quest.Localization, locale);
+        }
+
+        var dialogue = new Dictionary<string, string>();
+        foreach (var element in templateTable.Dialogue.Elements)
+        {
+            Merge(dialogue, element.LocalizationDictionary, locale);
+        }
+
+        var shop = new Dictionary<string, string>();
+        Merge(shop, shopTable.Content.Locale, locale);
+
+        return new Dictionary<string, object>
+        {
+            // Read from the table itself: the locale service answers with English for an unknown language.
+            ["global"] = localeTable.Global[locale].Value!,
+            ["quests"] = quests,
+            ["dialogue"] = dialogue,
+            ["shop"] = shop,
+            ["menu"] = localeTable.Menu[locale]["menu"],
+        };
+    }
+
+    private static void Merge<TKey>(
+        Dictionary<string, string> target, Dictionary<string, Dictionary<TKey, string>>? languages, string locale)
         where TKey : notnull
     {
-        if (languages is null || !languages.TryGetValue("kr", out var texts))
+        if (languages is null || !languages.TryGetValue(locale, out var texts))
         {
             return;
         }

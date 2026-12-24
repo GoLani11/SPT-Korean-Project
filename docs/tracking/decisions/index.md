@@ -8,6 +8,7 @@
 - `0005-short-release-names-and-4.1-split`: Use short ZIP names, restore an exact 4.1.0 pair, and label the shared 4.1.2–4.1.3 pair explicitly.
 - `0006-native-locale-mode-switch`: Combine both locale payloads in each version package and expose them through the native language setting.
 - `0007-spt-5-server-mod`: Localize SPT 5.0 with one server mod instead of extending the net48 client plugin.
+- `0008-spt-5-bilingual-language`: Offer the SPT 5.0 bilingual edition as a second game language and ship an IL2CPP client plugin for fonts and text boxes.
 
 ## Candidate Topics
 
