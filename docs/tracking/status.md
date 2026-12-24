@@ -4,6 +4,8 @@
 
 `src/ServerLocaleMod50` localizes the official SPT 5.0.0 release from `spt-korean-translate` branch `spt-5.0`. The isolated server check compared all 51,919 packaged values (global, quests, dialogue, shop, menu) after loading in both the Korean and bilingual editions and found no mismatch. The contract project and six Python packaging tests pass, and the build reports zero warnings.
 
+The package was rebuilt and both editions rechecked with translation commit `be8a22f197446901efb2841df07bcdadbc279aa9`, which unifies wording across item categories, quests, dialogue and UI.
+
 The check used a linux-arm64 build of the 5.0.0 server tag with the official `SPT_Data`. The prebuilt x64 server and the game screen were not tested. No GitHub release, tag or upload was created. The 2.1.1 client release is unchanged. See [the 5.0 server mod](../server-locale-5.0.md).
 
 ## 2.1.1 — 2026-09-15
