@@ -1,5 +1,11 @@
 # Status
 
+## SPT 5.0 localization 2.4.1 — 2026-12-24
+
+Both editions follow the 4.x rules again. The Korean edition of 2.2.0–2.4.0 contained no English at all; it now shows quest names and objectives, item-description headers and raid exits with English, identical to the bilingual edition. New and renamed 5.0 exits, transit targets, taxi stops and prestige names received the English that the 4.x bilingual edition uses. Quest texts are the same in both editions, so the package has no `quests.kr-en.json` and the server shares one quest table.
+
+The isolated check with the official Windows x64 server matched all 51,919 packaged values in both languages and the answers to the game's requests. The contract project and all 16 Python tests pass, and the builds report zero warnings. The game's quest and exit text boxes wrap or overflow and do not hide a second line according to their serialized settings; this has not been confirmed on rendered screens. The texts come from `spt-korean-translate` branch `spt-5.0`, commit `6a3e0be5df23c8e58e8bde46ab9971345633adb4`. No GitHub release, tag or upload was created.
+
 ## SPT 5.0 localization 2.4.0 — 2026-12-24
 
 `한국어 (한영 병기)` is now a second language in the game settings instead of a server-wide `config.json` switch. The package also contains the first SPT 5.0 client plugin, `src/ClientModFixPlugin50`. It gives bold Korean one consistent weight, shows the titles of prestige reward cards and makes room for two-line bilingual item names.

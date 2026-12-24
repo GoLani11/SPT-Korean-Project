@@ -118,7 +118,10 @@ public static class LocalePatcher
         }
     }
 
-    /// <summary>Lets the bilingual edition use the Korean table of a block whose texts show no English.</summary>
+    /// <summary>
+    /// Lets the bilingual edition use the Korean table of a block whose texts are the same in both.
+    /// A table supplied by another mod stays untouched.
+    /// </summary>
     public static void ShareKorean<TKey>(IDictionary<string, Dictionary<TKey, string>>? languages)
         where TKey : notnull
     {
@@ -126,22 +129,6 @@ public static class LocalePatcher
         {
             languages.TryAdd(BilingualLocaleId, korean);
         }
-    }
-
-    /// <summary>Adds the bilingual table of a block. A table supplied by another mod stays untouched.</summary>
-    public static void AddBilingual(
-        IDictionary<string, Dictionary<string, string>>? languages,
-        IReadOnlyDictionary<string, BilingualText> patch)
-    {
-        if (languages is null || languages.ContainsKey(BilingualLocaleId)
-            || !TryGet(languages, KoreanLocaleId, out var korean))
-        {
-            return;
-        }
-
-        var bilingual = new Dictionary<string, string>(korean.Count);
-        CopyWithEnglish(korean, bilingual, patch);
-        languages[BilingualLocaleId] = bilingual;
     }
 
     /// <summary>Lists the bilingual edition right after Korean in the game's language menu.</summary>
