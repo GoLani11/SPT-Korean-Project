@@ -16,7 +16,7 @@ For each dataset, the archive copies the translation repository's `input/en.json
 
 The public locale IDs are `kr` for the existing Korean display and `kr-en` for full Korean-English display. The native language list displays `kr` as `한국어 (Korean)` and places `kr-en`, displayed as `한국어 (한영 병기)`, immediately after it. The game owns selection persistence and reload behavior.
 
-The SPT 5.0 package is independent: `SPT-KR-2.2.0-SPT5.0.zip`, produced by `tools/package_server_mod50.py`. It reuses the server mod GUID `com.golani.korean` and contains exactly eight files under `SPT_Runtime/user/mods/SPT-Korean`: the mod DLL, five locale payloads and two licenses. See [the 5.0 server mod](server-locale-5.0.md).
+The SPT 5.0 package is independent: `SPT-KR-2.3.0-SPT5.0.zip`, produced by `tools/package_server_mod50.py`. It reuses the server mod GUID `com.golani.korean` and contains exactly eleven files under `SPT_Runtime/user/mods/SPT-Korean`: the mod DLL, `config.json`, seven locale payloads and two licenses. Both editions use the `kr` locale; `config.json` selects one per server. See [the 5.0 server mod](server-locale-5.0.md).
 
 ## Archive Layouts
 

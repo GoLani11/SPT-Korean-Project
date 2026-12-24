@@ -6,7 +6,7 @@
 
 The only distributed archive is `SPT-KR-2.1.1.zip`. It contains the plugin, a manifest, English/Korean/bilingual payloads and documentation under `BepInEx/plugins`. No server mod or status companion is built or shipped by this release path.
 
-SPT 5.0 uses a separate server mod, `src/ServerLocaleMod50` (version 2.2.0), because the IL2CPP client cannot load the net48 plugin and quest, dialogue and shop texts are no longer part of the global locale. See [the 5.0 server mod](server-locale-5.0.md).
+SPT 5.0 uses a separate server mod, `src/ServerLocaleMod50` (version 2.3.0), because the IL2CPP client cannot load the net48 plugin and quest, dialogue and shop texts are no longer part of the global locale. See [the 5.0 server mod](server-locale-5.0.md).
 
 ## Locale flow
 

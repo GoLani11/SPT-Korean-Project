@@ -94,6 +94,18 @@ public static class LocalePatcher
         return patch.Count;
     }
 
+    /// <summary>
+    /// Loads one source. The bilingual edition has files only for sources that show English, so the
+    /// other sources fall back to the Korean file.
+    /// </summary>
+    public static Dictionary<string, string> LoadSource(string directory, string source, bool bilingual)
+    {
+        var bilingualFile = $"{source}.kr-en.json";
+        return bilingual && File.Exists(Path.Combine(directory, bilingualFile))
+            ? Load(directory, bilingualFile)
+            : Load(directory, $"{source}.kr.json");
+    }
+
     public static Dictionary<string, string> Load(string directory, string fileName)
     {
         var path = Path.Combine(directory, fileName);

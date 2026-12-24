@@ -12,13 +12,14 @@ import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-MOD_VERSION = "2.2.0"
+MOD_VERSION = "2.3.0"
 SPT_VERSION = "5.0.0"
 DLL_NAME = "GoLani.KoreanLocalization.Server50.dll"
 PROJECT = ROOT / "src/ServerLocaleMod50"
 CONTRACT = ROOT / "tests/ServerLocale50Contract"
 MOD_FOLDER = PurePosixPath("SPT_Runtime/user/mods/SPT-Korean")
 SOURCES = ("global", "quests", "dialogue", "shop", "menu")
+BILINGUAL_SOURCES = ("global", "quests")
 ARCHIVE_NAME = f"SPT-KR-{MOD_VERSION}-SPT5.0.zip"
 ZIP_TIME = (1980, 1, 1, 0, 0, 0)
 
@@ -29,7 +30,7 @@ def read_json(path: Path) -> dict[str, str]:
 
 
 def check_translations(translation_root: Path) -> dict[str, bytes]:
-    """Return the five payloads after comparing them with the pinned English inputs."""
+    """Return both editions after comparing them with the pinned English inputs."""
     output = translation_root / f"output/spt-{SPT_VERSION}"
     inputs = translation_root / f"input/spt-{SPT_VERSION}"
     english = {name: read_json(inputs / f"{name}.en.json") for name in SOURCES if name != "shop"}
@@ -49,7 +50,24 @@ def check_translations(translation_root: Path) -> dict[str, bytes]:
         if blank:
             raise SystemExit(f"{name}: {len(blank)} translations are blank: {blank[:5]}")
         payloads[f"locale/{name}.kr.json"] = path.read_bytes()
+        if name in BILINGUAL_SOURCES:
+            payloads[f"locale/{name}.kr-en.json"] = check_bilingual(output / f"{name}.kr-en.json", texts)
+    if {path.name for path in output.glob("*.kr-en.json")} != {f"{name}.kr-en.json" for name in BILINGUAL_SOURCES}:
+        raise SystemExit("Bilingual outputs differ from the sources this package expects")
     return payloads
+
+
+def check_bilingual(path: Path, korean: dict[str, str]) -> bytes:
+    """The bilingual edition must keep every Korean text and only add English around it."""
+    texts = read_json(path)
+    if list(texts) != list(korean):
+        raise SystemExit(f"{path.name}: keys or key order differ from the Korean edition")
+    lost = [key for key, value in korean.items() if value.strip() not in texts[key]]
+    if lost:
+        raise SystemExit(f"{path.name}: Korean text is missing from {len(lost)} entries: {lost[:5]}")
+    if texts == korean:
+        raise SystemExit(f"{path.name}: no English was added")
+    return path.read_bytes()
 
 
 def write_archive(archive: Path, payloads: dict[str, bytes]) -> None:
@@ -114,6 +132,7 @@ def main() -> None:
     run(args.dotnet, "build", str(PROJECT), "-c", "Release", "-v", "minimal")
 
     payloads[DLL_NAME] = (ROOT / "artifacts/bin/ServerLocaleMod50/Release" / DLL_NAME).read_bytes()
+    payloads["config.json"] = (PROJECT / "config.json").read_bytes()
     payloads["LICENSE-mod.txt"] = (ROOT / "LICENSE.md").read_bytes()
     payloads["LICENSE-translations.txt"] = (args.translation_root / "LICENSE").read_bytes()
 

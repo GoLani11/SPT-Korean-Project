@@ -60,6 +60,35 @@ try
         {
         }
     }
+
+    // Editions: bilingual files win when present, and other sources reuse the Korean file.
+    File.WriteAllText(Path.Combine(temporary.FullName, "global.kr.json"), """{"a":"이름"}""");
+    File.WriteAllText(Path.Combine(temporary.FullName, "global.kr-en.json"), """{"a":"이름 (Name)"}""");
+    File.WriteAllText(Path.Combine(temporary.FullName, "shop.kr.json"), """{"b":"상점"}""");
+    Require(LocalePatcher.LoadSource(temporary.FullName, "global", false)["a"] == "이름", "korean edition");
+    Require(LocalePatcher.LoadSource(temporary.FullName, "global", true)["a"] == "이름 (Name)", "bilingual edition");
+    Require(LocalePatcher.LoadSource(temporary.FullName, "shop", true)["b"] == "상점", "bilingual fallback");
+
+    // Settings: the shipped file and a missing file select Korean, comments are allowed, bad JSON is reported.
+    Require(!ModSettings.Load(AppContext.BaseDirectory).Bilingual, "shipped config");
+    Require(!ModSettings.Load(temporary.FullName).Bilingual, "missing config");
+    var config = Path.Combine(temporary.FullName, ModSettings.FileName);
+    File.WriteAllText(config, """
+        {
+          // comment
+          "bilingual": true,
+        }
+        """);
+    Require(ModSettings.Load(temporary.FullName).Bilingual, "bilingual config");
+    File.WriteAllText(config, "{ bilingual: yes }");
+    try
+    {
+        ModSettings.Load(temporary.FullName);
+        Require(false, "broken config was accepted");
+    }
+    catch (JsonException)
+    {
+    }
 }
 finally
 {

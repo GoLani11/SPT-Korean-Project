@@ -14,4 +14,4 @@ Ship one server mod for SPT 5.0 in its own ZIP. It patches the global, quest, di
 
 ## Consequences
 
-The 5.0 build needs only the public NuGet packages and can be checked against a real server without the game. Bilingual display and client UI adjustments are not available on 5.0 until an IL2CPP client plugin is written. Texts supplied by other mods keep their own wording unless they reuse an official key.
+The 5.0 build needs only the public NuGet packages and can be checked against a real server without the game. Bilingual display is a server setting that replaces the `kr` texts instead of a second in-game language, because a new language would need client font support. Client UI adjustments are not available on 5.0 until an IL2CPP client plugin is written. Texts supplied by other mods keep their own wording unless they reuse an official key.
