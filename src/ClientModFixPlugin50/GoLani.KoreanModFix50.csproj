@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <RootNamespace>GoLani.KoreanModFix50</RootNamespace>
+        <AssemblyName>GoLani.KoreanModFix50</AssemblyName>
+        <Version>2.4.0</Version>
+        <Authors>Golani</Authors>
+        <Description>SPT 5.0 Korean client UI fixes</Description>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        <BaseOutputPath>$(ArtifactsRoot)bin/ClientModFixPlugin50/</BaseOutputPath>
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+        <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+        <Deterministic>true</Deterministic>
+        <DebugType>none</DebugType>
+        <GenerateDependencyFile>false</GenerateDependencyFile>
+        <SptRoot Condition="'$(SptRoot)' == ''">D:\SPT</SptRoot>
+        <BepCore>$(SptRoot)\BepInEx\core</BepCore>
+        <!-- BepInEx writes these assemblies when the game starts for the first time. -->
+        <Interop>$(SptRoot)\BepInEx\interop</Interop>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Reference Include="$(BepCore)\BepInEx.Core.dll" Private="false" />
+        <Reference Include="$(BepCore)\BepInEx.Unity.IL2CPP.dll" Private="false" />
+        <Reference Include="$(BepCore)\Il2CppInterop.Runtime.dll" Private="false" />
+        <Reference Include="$(BepCore)\Il2CppInterop.Common.dll" Private="false" />
+        <Reference Include="$(BepCore)\0Harmony.dll" Private="false" />
+        <Reference Include="$(Interop)\Assembly-CSharp.dll" Private="false" />
+        <Reference Include="$(Interop)\Il2Cppmscorlib.dll" Private="false" />
+        <Reference Include="$(Interop)\Sirenix.Serialization.dll" Private="false" />
+        <Reference Include="$(Interop)\Unity.TextMeshPro.dll" Private="false" />
+        <Reference Include="$(Interop)\UnityEngine.CoreModule.dll" Private="false" />
+        <Reference Include="$(Interop)\UnityEngine.TextCoreFontEngineModule.dll" Private="false" />
+        <Reference Include="$(Interop)\UnityEngine.TextRenderingModule.dll" Private="false" />
+        <Reference Include="$(Interop)\UnityEngine.UI.dll" Private="false" />
+    </ItemGroup>
+
+</Project>

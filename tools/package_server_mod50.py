@@ -1,4 +1,4 @@
-"""Build, check and package the SPT 5.0 Korean server mod."""
+"""Build, check and package the SPT 5.0 Korean server mod and its client plugin."""
 from __future__ import annotations
 
 import argparse
@@ -12,12 +12,15 @@ import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-MOD_VERSION = "2.3.0"
+MOD_VERSION = "2.4.0"
 SPT_VERSION = "5.0.0"
 DLL_NAME = "GoLani.KoreanLocalization.Server50.dll"
+PLUGIN_NAME = "GoLani.KoreanModFix50.dll"
 PROJECT = ROOT / "src/ServerLocaleMod50"
+PLUGIN_PROJECT = ROOT / "src/ClientModFixPlugin50"
 CONTRACT = ROOT / "tests/ServerLocale50Contract"
 MOD_FOLDER = PurePosixPath("SPT_Runtime/user/mods/SPT-Korean")
+PLUGIN_FOLDER = PurePosixPath("BepInEx/plugins/SPT-Korean")
 SOURCES = ("global", "quests", "dialogue", "shop", "menu")
 BILINGUAL_SOURCES = ("global", "quests")
 ARCHIVE_NAME = f"SPT-KR-{MOD_VERSION}-SPT5.0.zip"
@@ -75,7 +78,7 @@ def write_archive(archive: Path, payloads: dict[str, bytes]) -> None:
     archive.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as package:
         for name in sorted(payloads):
-            entry = zipfile.ZipInfo(str(MOD_FOLDER / name), ZIP_TIME)
+            entry = zipfile.ZipInfo(name, ZIP_TIME)
             entry.compress_type = zipfile.ZIP_DEFLATED
             entry.external_attr = 0o644 << 16
             entry.create_system = 3
@@ -85,24 +88,26 @@ def write_archive(archive: Path, payloads: dict[str, bytes]) -> None:
 def verify_archive(archive: Path, payloads: dict[str, bytes]) -> None:
     with zipfile.ZipFile(archive) as package:
         names = package.namelist()
-        expected = sorted(str(MOD_FOLDER / name) for name in payloads)
-        if names != expected:
+        if names != sorted(payloads):
             raise SystemExit(f"Unexpected archive contents: {names}")
         for name in names:
             path = PurePosixPath(name)
-            if path.is_absolute() or ".." in path.parts or "\\" in name:
+            inside = path.is_relative_to(MOD_FOLDER) or path.is_relative_to(PLUGIN_FOLDER)
+            if not inside or ".." in path.parts or "\\" in name:
                 raise SystemExit(f"Unsafe archive path: {name}")
-            if package.read(name) != payloads[str(path.relative_to(MOD_FOLDER))]:
+            if package.read(name) != payloads[name]:
                 raise SystemExit(f"Archive content differs: {name}")
 
 
 def check_version_consistency() -> None:
-    project = (PROJECT / "ServerLocaleMod50.csproj").read_text(encoding="utf-8")
+    for project in (PROJECT / "ServerLocaleMod50.csproj", PLUGIN_PROJECT / "GoLani.KoreanModFix50.csproj"):
+        if f"<Version>{MOD_VERSION}</Version>" not in project.read_text(encoding="utf-8"):
+            raise SystemExit(f"{project.name}: version differs from the package version")
     metadata = (PROJECT / "KoreanLocalizationMod.cs").read_text(encoding="utf-8")
-    if f"<Version>{MOD_VERSION}</Version>" not in project:
-        raise SystemExit("Project version differs from the package version")
     if not re.search(rf'Version \{{ get; init; \}} = new\("{re.escape(MOD_VERSION)}"\)', metadata):
         raise SystemExit("Mod metadata version differs from the package version")
+    if f'Version = "{MOD_VERSION}";' not in (PLUGIN_PROJECT / "Plugin.cs").read_text(encoding="utf-8"):
+        raise SystemExit("Plugin version differs from the package version")
 
 
 def run(dotnet: str, *arguments: str) -> str:
@@ -121,20 +126,33 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dotnet", default=shutil.which("dotnet") or "dotnet", help=".NET 10 SDK executable")
     parser.add_argument("--translation-root", type=Path, default=ROOT.parent / "spt-korean-translate")
+    parser.add_argument(
+        "--game-root", type=Path, default=Path("D:/SPT"),
+        help="SPT 5.0 game folder that was started once with BepInEx; the plugin is built against its assemblies",
+    )
     parser.add_argument("--out-dir", type=Path, default=ROOT / f"artifacts/release-{MOD_VERSION}-spt5")
     args = parser.parse_args()
 
     check_version_consistency()
-    payloads = check_translations(args.translation_root)
+    if not (args.game_root / "BepInEx/interop/Assembly-CSharp.dll").is_file():
+        raise SystemExit(f"{args.game_root}: BepInEx/interop is missing; start the game once or set --game-root.")
+    payloads = {str(MOD_FOLDER / name): data for name, data in check_translations(args.translation_root).items()}
 
     if "SPT50 LOCALE CONTRACT PASS" not in run(args.dotnet, "run", "--project", str(CONTRACT), "-c", "Release"):
         raise SystemExit("Contract success marker was not returned; no package created.")
     run(args.dotnet, "build", str(PROJECT), "-c", "Release", "-v", "minimal")
+    run(
+        args.dotnet, "build", str(PLUGIN_PROJECT), "-c", "Release", "-v", "minimal",
+        f"-p:SptRoot={args.game_root.resolve()}",
+    )
 
-    payloads[DLL_NAME] = (ROOT / "artifacts/bin/ServerLocaleMod50/Release" / DLL_NAME).read_bytes()
-    payloads["config.json"] = (PROJECT / "config.json").read_bytes()
-    payloads["LICENSE-mod.txt"] = (ROOT / "LICENSE.md").read_bytes()
-    payloads["LICENSE-translations.txt"] = (args.translation_root / "LICENSE").read_bytes()
+    binaries = ROOT / "artifacts/bin"
+    payloads[str(MOD_FOLDER / DLL_NAME)] = (binaries / "ServerLocaleMod50/Release" / DLL_NAME).read_bytes()
+    payloads[str(PLUGIN_FOLDER / PLUGIN_NAME)] = (
+        binaries / "ClientModFixPlugin50/Release" / PLUGIN_NAME
+    ).read_bytes()
+    payloads[str(MOD_FOLDER / "LICENSE-mod.txt")] = (ROOT / "LICENSE.md").read_bytes()
+    payloads[str(MOD_FOLDER / "LICENSE-translations.txt")] = (args.translation_root / "LICENSE").read_bytes()
 
     archive = args.out_dir / ARCHIVE_NAME
     write_archive(archive, payloads)
@@ -148,7 +166,7 @@ def main() -> None:
         "archive": ARCHIVE_NAME,
         "sha256": digest,
         "translationCounts": {
-            name: len(json.loads(payloads[f"locale/{name}.kr.json"])) for name in SOURCES
+            name: len(json.loads(payloads[str(MOD_FOLDER / f"locale/{name}.kr.json")])) for name in SOURCES
         },
         "files": {name: hashlib.sha256(value).hexdigest() for name, value in sorted(payloads.items())},
     }

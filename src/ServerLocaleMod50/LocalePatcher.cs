@@ -3,11 +3,20 @@ using System.Text.Json;
 
 namespace GoLani.KoreanLocalization;
 
+/// <summary>A text of this mod in both editions.</summary>
+public readonly record struct BilingualText(string Korean, string Bilingual);
+
 /// <summary>Dictionary operations shared by the five SPT 5.0 text sources.</summary>
 public static class LocalePatcher
 {
     public const string KoreanLocaleId = "kr";
+    public const string BilingualLocaleId = "kr-en";
     public const string FallbackLocaleId = "en";
+
+    public static string PackagedLocaleDirectory => Path.Combine(
+        Path.GetDirectoryName(typeof(LocalePatcher).Assembly.Location)
+            ?? throw new InvalidOperationException("모드 폴더를 찾을 수 없습니다."),
+        "locale");
 
     /// <summary>Overwrites every patched key. Keys owned by other mods stay untouched.</summary>
     public static int Overlay(IDictionary<string, string> target, IReadOnlyDictionary<string, string> patch)
@@ -95,15 +104,83 @@ public static class LocalePatcher
     }
 
     /// <summary>
-    /// Loads one source. The bilingual edition has files only for sources that show English, so the
-    /// other sources fall back to the Korean file.
+    /// Copies a finished Korean table and adds English to the texts this mod translated. A text that
+    /// another mod changed or added no longer matches our Korean and is copied as it is.
     /// </summary>
-    public static Dictionary<string, string> LoadSource(string directory, string source, bool bilingual)
+    public static void CopyWithEnglish(
+        IEnumerable<KeyValuePair<string, string>> korean,
+        IDictionary<string, string> target,
+        IReadOnlyDictionary<string, BilingualText> patch)
     {
-        var bilingualFile = $"{source}.kr-en.json";
-        return bilingual && File.Exists(Path.Combine(directory, bilingualFile))
-            ? Load(directory, bilingualFile)
-            : Load(directory, $"{source}.kr.json");
+        foreach (var (key, value) in korean)
+        {
+            target[key] = patch.TryGetValue(key, out var text) && text.Korean == value ? text.Bilingual : value;
+        }
+    }
+
+    /// <summary>Lets the bilingual edition use the Korean table of a block whose texts show no English.</summary>
+    public static void ShareKorean<TKey>(IDictionary<string, Dictionary<TKey, string>>? languages)
+        where TKey : notnull
+    {
+        if (languages is not null && TryGet(languages, KoreanLocaleId, out var korean))
+        {
+            languages.TryAdd(BilingualLocaleId, korean);
+        }
+    }
+
+    /// <summary>Adds the bilingual table of a block. A table supplied by another mod stays untouched.</summary>
+    public static void AddBilingual(
+        IDictionary<string, Dictionary<string, string>>? languages,
+        IReadOnlyDictionary<string, BilingualText> patch)
+    {
+        if (languages is null || languages.ContainsKey(BilingualLocaleId)
+            || !TryGet(languages, KoreanLocaleId, out var korean))
+        {
+            return;
+        }
+
+        var bilingual = new Dictionary<string, string>(korean.Count);
+        CopyWithEnglish(korean, bilingual, patch);
+        languages[BilingualLocaleId] = bilingual;
+    }
+
+    /// <summary>Lists the bilingual edition right after Korean in the game's language menu.</summary>
+    public static void InsertBilingualLanguage(IDictionary<string, string> languages, string name)
+    {
+        languages.Remove(BilingualLocaleId);
+        var entries = languages.ToArray();
+        languages.Clear();
+        foreach (var (id, value) in entries)
+        {
+            languages[id] = value;
+            if (id == KoreanLocaleId)
+            {
+                languages[BilingualLocaleId] = name;
+            }
+        }
+
+        languages.TryAdd(BilingualLocaleId, name);
+    }
+
+    /// <summary>
+    /// Loads the texts that differ between the editions. The server keeps the global locale
+    /// case-insensitively, so the last of two keys that differ only by case wins here as well.
+    /// </summary>
+    public static Dictionary<string, BilingualText> LoadBilingual(string directory, string source)
+    {
+        var korean = Load(directory, $"{source}.kr.json");
+        var texts = new Dictionary<string, BilingualText>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (key, bilingual) in Load(directory, $"{source}.kr-en.json"))
+        {
+            if (!korean.TryGetValue(key, out var value))
+            {
+                throw new InvalidDataException($"한영 병기 파일에만 있는 항목입니다: {source} {key}");
+            }
+
+            texts[key] = new BilingualText(value, bilingual);
+        }
+
+        return texts;
     }
 
     public static Dictionary<string, string> Load(string directory, string fileName)

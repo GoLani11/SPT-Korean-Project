@@ -44,6 +44,35 @@ var serialized = JsonSerializer.SerializeToElement(menu).GetProperty("menu");
 Require(serialized.GetProperty("EXIT").GetString() == "종료", "menu value");
 Require(serialized.GetProperty("OTHER").GetString() == "그대로", "menu preservation");
 
+// Bilingual: English is added only to our own Korean. Texts changed or added by other mods are copied.
+var texts = new Dictionary<string, BilingualText>
+{
+    ["q1 name"] = new("이름", "이름 (Name)"),
+    ["q1 note"] = new("쪽지", "쪽지 (Note)"),
+    ["q2 name"] = new("다른 퀘스트", "다른 퀘스트 (Other)"),
+};
+quest["kr"]["q1 note"] = "모드가 바꾼 쪽지";
+LocalePatcher.AddBilingual(quest, texts);
+Require(quest["kr-en"]["q1 name"] == "이름 (Name)" && quest["kr"]["q1 name"] == "이름", "bilingual quest");
+Require(quest["kr-en"]["q1 note"] == "모드가 바꾼 쪽지" && quest["kr-en"]["q1 mod"] == "모드 문구", "other mods' texts");
+Require(quest["kr-en"].Count == quest["kr"].Count && !quest["kr-en"].ContainsKey("q2 name"), "bilingual ownership");
+var provided = new Dictionary<string, Dictionary<string, string>> { ["kr"] = new() { ["q1 name"] = "이름" }, ["kr-en"] = [] };
+LocalePatcher.AddBilingual(provided, texts);
+Require(provided["kr-en"].Count == 0, "bilingual table of another mod");
+LocalePatcher.AddBilingual(unrelated, texts);
+LocalePatcher.AddBilingual(null, texts);
+Require(!unrelated.ContainsKey("kr-en"), "block without Korean");
+
+LocalePatcher.ShareKorean(englishOnly);
+LocalePatcher.ShareKorean<string>(null);
+Require(ReferenceEquals(englishOnly["kr-en"], englishOnly["kr"]), "shared Korean table");
+
+// Language menu: the bilingual edition follows Korean and is listed once, whatever was there before.
+var languages = new Dictionary<string, string> { ["en"] = "English", ["kr"] = "한국어", ["ru"] = "Русский" };
+LocalePatcher.InsertBilingualLanguage(languages, "병기");
+LocalePatcher.InsertBilingualLanguage(languages, "한영 병기");
+Require(languages.Keys.SequenceEqual(["en", "kr", "kr-en", "ru"]) && languages["kr-en"] == "한영 병기", "language order");
+
 // Package files: a missing or empty file must fail before anything is patched.
 var temporary = Directory.CreateTempSubdirectory("spt-kr50-");
 try
@@ -61,32 +90,18 @@ try
         }
     }
 
-    // Editions: bilingual files win when present, and other sources reuse the Korean file.
-    File.WriteAllText(Path.Combine(temporary.FullName, "global.kr.json"), """{"a":"이름"}""");
-    File.WriteAllText(Path.Combine(temporary.FullName, "global.kr-en.json"), """{"a":"이름 (Name)"}""");
-    File.WriteAllText(Path.Combine(temporary.FullName, "shop.kr.json"), """{"b":"상점"}""");
-    Require(LocalePatcher.LoadSource(temporary.FullName, "global", false)["a"] == "이름", "korean edition");
-    Require(LocalePatcher.LoadSource(temporary.FullName, "global", true)["a"] == "이름 (Name)", "bilingual edition");
-    Require(LocalePatcher.LoadSource(temporary.FullName, "shop", true)["b"] == "상점", "bilingual fallback");
-
-    // Settings: the shipped file and a missing file select Korean, comments are allowed, bad JSON is reported.
-    Require(!ModSettings.Load(AppContext.BaseDirectory).Bilingual, "shipped config");
-    Require(!ModSettings.Load(temporary.FullName).Bilingual, "missing config");
-    var config = Path.Combine(temporary.FullName, ModSettings.FileName);
-    File.WriteAllText(config, """
-        {
-          // comment
-          "bilingual": true,
-        }
-        """);
-    Require(ModSettings.Load(temporary.FullName).Bilingual, "bilingual config");
-    File.WriteAllText(config, "{ bilingual: yes }");
+    // Bilingual texts are paired with the Korean ones, and of two keys that differ only by case the last one wins.
+    File.WriteAllText(Path.Combine(temporary.FullName, "global.kr.json"), """{"Boss":"보스\n","boss":"보스","a":"이름"}""");
+    File.WriteAllText(Path.Combine(temporary.FullName, "global.kr-en.json"), """{"Boss":"보스\n (Boss)","boss":"보스 (Boss)","a":"이름"}""");
+    var paired = LocalePatcher.LoadBilingual(temporary.FullName, "global");
+    Require(paired.Count == 2 && paired["BOSS"] == new BilingualText("보스", "보스 (Boss)"), "bilingual pairs");
+    File.WriteAllText(Path.Combine(temporary.FullName, "global.kr-en.json"), """{"other":"이름 (Name)"}""");
     try
     {
-        ModSettings.Load(temporary.FullName);
-        Require(false, "broken config was accepted");
+        LocalePatcher.LoadBilingual(temporary.FullName, "global");
+        Require(false, "unpaired bilingual text was accepted");
     }
-    catch (JsonException)
+    catch (InvalidDataException)
     {
     }
 }

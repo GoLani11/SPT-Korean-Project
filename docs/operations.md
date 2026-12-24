@@ -19,7 +19,7 @@ dotnet build SPT-Korean-Project.sln -c Release -p:ClientReferenceSptRoot=<local 
 python -m unittest discover -s tests -p "test_*.py"
 ```
 
-For SPT 5.0, run `python tools/package_server_mod50.py` and then `tools/verify_server_mod50.py` against an isolated server copy. Neither command needs Windows, .NET Framework or a client installation. See [the 5.0 server mod](server-locale-5.0.md).
+For SPT 5.0, run `python tools/package_server_mod50.py` and then `tools/verify_server_mod50.py` against an isolated server copy. Neither command needs .NET Framework. Packaging needs an SPT 5.0 game folder that was started once (`--game-root`, default `D:/SPT`) to build the client plugin. See [the 5.0 localization](server-locale-5.0.md).
 
 ## Runtime and handoff verification
 
