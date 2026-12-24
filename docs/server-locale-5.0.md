@@ -88,7 +88,7 @@ python tools/package_server_mod50.py --game-root D:/SPT
 
 The command checks payload keys, key order and blanks against the pinned English inputs, requires the
 bilingual file to keep every Korean text, runs `tests/ServerLocale50Contract`, builds both parts and writes a
-deterministic `artifacts/release-2.4.1-spt5/SPT-KR-2.4.1-SPT5.0.zip` with `SHA256SUMS.txt` and
+deterministic `artifacts/release-2.4.2-spt5/SPT-KR-2.4.2-SPT5.0.zip` with `SHA256SUMS.txt` and
 `verification.json`. The archive contains only `SPT_Runtime/user/mods/SPT-Korean` and
 `BepInEx/plugins/SPT-Korean`.
 
