@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import shutil
 import subprocess
 import time
@@ -76,7 +76,7 @@ def main() -> None:
     try:
         with zipfile.ZipFile(args.package) as package:
             for name in package.namelist():
-                target = installed / Path(name).relative_to(MOD_FOLDER)
+                target = installed / PurePosixPath(name).relative_to(MOD_FOLDER)
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(package.read(name))
         if args.bilingual:
