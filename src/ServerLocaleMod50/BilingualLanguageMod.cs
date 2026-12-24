@@ -42,7 +42,6 @@ public class BilingualLanguageMod(
     private void Register()
     {
         var global = LocalePatcher.LoadBilingual(LocalePatcher.PackagedLocaleDirectory, "global");
-        var quests = LocalePatcher.LoadBilingual(LocalePatcher.PackagedLocaleDirectory, "quests");
         var koreanGlobal = localeTable.Global[LocalePatcher.KoreanLocaleId];
         var koreanMenu = localeTable.Menu[LocalePatcher.KoreanLocaleId];
 
@@ -55,9 +54,10 @@ public class BilingualLanguageMod(
         }, cacheValue: false);
         localeTable.Menu[LocalePatcher.BilingualLocaleId] = koreanMenu;
 
+        // Quests show English in the Korean edition as well, so both editions use one table.
         foreach (var quest in templateTable.Quests.Values)
         {
-            LocalePatcher.AddBilingual(quest.Localization, quests);
+            LocalePatcher.ShareKorean(quest.Localization);
         }
 
         foreach (var element in templateTable.Dialogue.Elements)

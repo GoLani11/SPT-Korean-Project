@@ -21,8 +21,8 @@ patched values to the client, so one server mod covers all of them without clien
 | `shop.kr.json` | `ShopTable.Content.Locale["kr"]` | 2,062 |
 | `menu.kr.json` | `LocaleTable.Menu["kr"]["menu"]` | 24 |
 
-`global.kr-en.json` and `quests.kr-en.json` hold the Korean–English edition. The other three sources have
-no bilingual text and are shared by both editions.
+`global.kr-en.json` holds the global texts of the Korean–English edition. The other four sources are the same
+in both editions and are shared.
 
 ## Editions
 
@@ -30,12 +30,23 @@ The game's language setting offers both editions, as in 4.x, and each player can
 
 | Language | Locale | Texts |
 | --- | --- | --- |
-| `한국어 (Korean)` | `kr` | the Korean files |
-| `한국어 (한영 병기)` | `kr-en` | Korean with English item and quest names, objectives and exits |
+| `한국어 (Korean)` | `kr` | Korean, with English in the three places below |
+| `한국어 (한영 병기)` | `kr-en` | the same, with English next to item, achievement and location names and some UI names |
+
+The editions follow the rules of the 4.x packages. The Korean edition also shows English in these places, with
+exactly the same text as the bilingual edition:
+
+| Text | Form | Entries |
+| --- | --- | ---: |
+| Quest names and objectives | `한국어 (English)`, `한국어` + line break + `(English)` | 3,337 |
+| Item descriptions | `[English name]` line above the Korean description | 5,484 |
+| Raid exits | `한국어` + line break + `(English)` | 135 |
+
+`spt-korean-translate` applies these rules when it generates the payloads; see its `docs/release-5.0.md`.
 
 `kr-en` is not an official language, so the mod builds it from the finished Korean tables after every other
-mod has loaded (`int.MaxValue - 1`). A text gets its English only while it still equals our Korean. A text
-that another mod changed or added is copied as it is. If the bilingual files are missing or broken, the mod
+mod has loaded (`int.MaxValue - 1`). A global text gets its English only while it still equals our Korean. A text
+that another mod changed or added is copied as it is. If the bilingual file is missing or broken, the mod
 logs an error and offers only `한국어 (Korean)`.
 
 Select another language in the game before removing the mod while `한국어 (한영 병기)` is active. Without the
@@ -52,9 +63,6 @@ mod the server has no menu texts for `kr-en`.
 - The global locale uses a lazy-load transformer. Mods that register theirs later still win.
 - The game must be set to one of the two Korean languages. English and other languages are not modified.
 - The mod GUID stays `com.golani.korean` and the supported range is `~5.0.0`.
-
-Unlike 4.x, the Korean edition has no English quest names or item-name headers; those appear only in the
-bilingual edition.
 
 ## Client plugin
 
@@ -79,8 +87,8 @@ python tools/package_server_mod50.py --game-root D:/SPT
 ```
 
 The command checks payload keys, key order and blanks against the pinned English inputs, requires the
-bilingual files to keep every Korean text, runs `tests/ServerLocale50Contract`, builds both parts and writes a
-deterministic `artifacts/release-2.4.0-spt5/SPT-KR-2.4.0-SPT5.0.zip` with `SHA256SUMS.txt` and
+bilingual file to keep every Korean text, runs `tests/ServerLocale50Contract`, builds both parts and writes a
+deterministic `artifacts/release-2.4.1-spt5/SPT-KR-2.4.1-SPT5.0.zip` with `SHA256SUMS.txt` and
 `verification.json`. The archive contains only `SPT_Runtime/user/mods/SPT-Korean` and
 `BepInEx/plugins/SPT-Korean`.
 
@@ -100,5 +108,5 @@ The server's global locale is case-insensitive. Two pairs of source keys differ 
 (`BossBoar`, `bossScourgeEventLab`), so 34,852 payload keys become 34,850 entries.
 
 Verified on 2026-12-24 with the official Windows x64 server of SPT 5.0.0: all 51,919 values matched in both
-languages. The prestige cards and bold text were confirmed in the game with the Korean edition. The bilingual
-edition has not been checked on rendered game screens yet.
+languages. The prestige cards and bold text were confirmed in the game with the Korean edition of 2.3.0. The English
+that 2.4.1 adds to the Korean edition and the bilingual edition have not been checked on rendered game screens.

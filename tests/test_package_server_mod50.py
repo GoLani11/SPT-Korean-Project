@@ -24,7 +24,7 @@ class ServerMod50PackageTests(unittest.TestCase):
         self.root = Path(self.temporary.name)
         self.texts = {
             "global": ({"a Name": "Item", "shop.x": "Offer", "blank": ""}, {"a Name": "아이템", "shop.x": "상품", "blank": ""}),
-            "quests": ({"q name": "Quest"}, {"q name": "퀘스트"}),
+            "quests": ({"q name": "Quest"}, {"q name": "퀘스트 (Quest)"}),
             "dialogue": ({"d": "Hello"}, {"d": "안녕"}),
             "menu": ({"EXIT": "EXIT"}, {"EXIT": "종료"}),
         }
@@ -32,12 +32,8 @@ class ServerMod50PackageTests(unittest.TestCase):
             write(self.root / f"input/spt-5.0.0/{name}.en.json", english)
             write(self.root / f"output/spt-5.0.0/{name}.kr.json", korean)
         write(self.root / "output/spt-5.0.0/shop.kr.json", {"shop.x": "상품"})
-        self.bilingual = {
-            "global": {"a Name": "아이템\n(Item)", "shop.x": "상품", "blank": ""},
-            "quests": {"q name": "퀘스트 (Quest)"},
-        }
-        for name, value in self.bilingual.items():
-            write(self.root / f"output/spt-5.0.0/{name}.kr-en.json", value)
+        self.bilingual = {"a Name": "아이템\n(Item)", "shop.x": "상품", "blank": ""}
+        write(self.root / "output/spt-5.0.0/global.kr-en.json", self.bilingual)
 
     def test_both_editions_are_packaged(self):
         payloads = package.check_translations(self.root)
@@ -46,13 +42,15 @@ class ServerMod50PackageTests(unittest.TestCase):
         self.assertEqual(sorted(payloads), sorted(expected))
 
     def test_bilingual_edition_must_keep_the_korean_text(self):
-        path = self.root / "output/spt-5.0.0/quests.kr-en.json"
-        for value in ({"q name": "Quest"}, {"q name": "퀘스트"}, {"other": "퀘스트 (Quest)"}):
+        path = self.root / "output/spt-5.0.0/global.kr-en.json"
+        korean = self.texts["global"][1]
+        for value in ({**self.bilingual, "a Name": "Item"}, korean, {"a Name": "아이템\n(Item)"}):
             write(path, value)
             with self.subTest(value), self.assertRaises(SystemExit):
                 package.check_translations(self.root)
-        write(path, self.bilingual["quests"])
-        write(self.root / "output/spt-5.0.0/shop.kr-en.json", {"shop.x": "상품 (Offer)"})
+        write(path, self.bilingual)
+        package.check_translations(self.root)
+        write(self.root / "output/spt-5.0.0/quests.kr-en.json", {"q name": "퀘스트 (Quest)"})
         with self.assertRaises(SystemExit):
             package.check_translations(self.root)
 

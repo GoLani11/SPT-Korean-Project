@@ -11,7 +11,7 @@ namespace GoLani.KoreanModFix50;
 public sealed class Plugin : BasePlugin
 {
     public const string Id = "com.GoLani.koreanpatchfix";
-    public const string Version = "2.4.0";
+    public const string Version = "2.4.1";
 
     internal static ManualLogSource Logger { get; private set; } = null!;
 

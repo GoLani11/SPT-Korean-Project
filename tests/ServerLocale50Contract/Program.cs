@@ -47,25 +47,26 @@ Require(serialized.GetProperty("OTHER").GetString() == "그대로", "menu preser
 // Bilingual: English is added only to our own Korean. Texts changed or added by other mods are copied.
 var texts = new Dictionary<string, BilingualText>
 {
-    ["q1 name"] = new("이름", "이름 (Name)"),
-    ["q1 note"] = new("쪽지", "쪽지 (Note)"),
-    ["q2 name"] = new("다른 퀘스트", "다른 퀘스트 (Other)"),
+    ["item Name"] = new("새 이름", "새 이름\n(New name)"),
+    ["item Note"] = new("쪽지", "쪽지 (Note)"),
+    ["other Name"] = new("다른 이름", "다른 이름\n(Other)"),
 };
-quest["kr"]["q1 note"] = "모드가 바꾼 쪽지";
-LocalePatcher.AddBilingual(quest, texts);
-Require(quest["kr-en"]["q1 name"] == "이름 (Name)" && quest["kr"]["q1 name"] == "이름", "bilingual quest");
-Require(quest["kr-en"]["q1 note"] == "모드가 바꾼 쪽지" && quest["kr-en"]["q1 mod"] == "모드 문구", "other mods' texts");
-Require(quest["kr-en"].Count == quest["kr"].Count && !quest["kr-en"].ContainsKey("q2 name"), "bilingual ownership");
-var provided = new Dictionary<string, Dictionary<string, string>> { ["kr"] = new() { ["q1 name"] = "이름" }, ["kr-en"] = [] };
-LocalePatcher.AddBilingual(provided, texts);
-Require(provided["kr-en"].Count == 0, "bilingual table of another mod");
-LocalePatcher.AddBilingual(unrelated, texts);
-LocalePatcher.AddBilingual(null, texts);
-Require(!unrelated.ContainsKey("kr-en"), "block without Korean");
+global["item Note"] = "모드가 바꾼 쪽지";
+var bilingual = new Dictionary<string, string>();
+LocalePatcher.CopyWithEnglish(global, bilingual, texts);
+Require(bilingual["item Name"] == "새 이름\n(New name)" && global["item Name"] == "새 이름", "bilingual text");
+Require(bilingual["item Note"] == "모드가 바꾼 쪽지" && bilingual["mod Name"] == "모드 이름", "other mods' texts");
+Require(bilingual.Count == global.Count && !bilingual.ContainsKey("other Name"), "bilingual ownership");
 
-LocalePatcher.ShareKorean(englishOnly);
+// Quests, dialogues and the shop have the same texts in both editions, including those of other mods.
+LocalePatcher.ShareKorean(quest);
+Require(ReferenceEquals(quest["kr-en"], quest["kr"]) && quest["kr-en"]["q1 mod"] == "모드 문구", "shared Korean table");
+var provided = new Dictionary<string, Dictionary<string, string>> { ["kr"] = new() { ["q1 name"] = "이름" }, ["kr-en"] = [] };
+LocalePatcher.ShareKorean(provided);
+Require(provided["kr-en"].Count == 0, "bilingual table of another mod");
+LocalePatcher.ShareKorean(unrelated);
 LocalePatcher.ShareKorean<string>(null);
-Require(ReferenceEquals(englishOnly["kr-en"], englishOnly["kr"]), "shared Korean table");
+Require(!unrelated.ContainsKey("kr-en"), "block without Korean");
 
 // Language menu: the bilingual edition follows Korean and is listed once, whatever was there before.
 var languages = new Dictionary<string, string> { ["en"] = "English", ["kr"] = "한국어", ["ru"] = "Русский" };

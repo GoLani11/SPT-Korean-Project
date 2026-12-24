@@ -12,7 +12,7 @@ import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-MOD_VERSION = "2.4.0"
+MOD_VERSION = "2.4.1"
 SPT_VERSION = "5.0.0"
 DLL_NAME = "GoLani.KoreanLocalization.Server50.dll"
 PLUGIN_NAME = "GoLani.KoreanModFix50.dll"
@@ -22,7 +22,7 @@ CONTRACT = ROOT / "tests/ServerLocale50Contract"
 MOD_FOLDER = PurePosixPath("SPT_Runtime/user/mods/SPT-Korean")
 PLUGIN_FOLDER = PurePosixPath("BepInEx/plugins/SPT-Korean")
 SOURCES = ("global", "quests", "dialogue", "shop", "menu")
-BILINGUAL_SOURCES = ("global", "quests")
+BILINGUAL_SOURCES = ("global",)
 ARCHIVE_NAME = f"SPT-KR-{MOD_VERSION}-SPT5.0.zip"
 ZIP_TIME = (1980, 1, 1, 0, 0, 0)
 
