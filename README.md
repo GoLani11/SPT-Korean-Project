@@ -6,11 +6,11 @@
 
 Golani가 제작하고 Gomeng이 배포를 돕는 SPT 한글화 프로젝트입니다. **`SPT-KR-2.1.1.zip` 하나**에 기본 한글판, 전체 한영 병기판과 한국어 UI 보정을 제공합니다.
 
-**SPT 5.0.0은 별도의 패키지(2.4.4)를 사용합니다.** 아래 [SPT 5.0](#spt-50) 항목을 따르세요. `SPT-KR-2.1.1.zip`은 5.0에서 작동하지 않습니다.
+**SPT 5.0.0은 별도의 패키지(2.4.5)를 사용합니다.** 아래 [SPT 5.0](#spt-50) 항목을 따르세요. `SPT-KR-2.1.1.zip`은 5.0에서 작동하지 않습니다.
 
 ## SPT 5.0
 
-5.0은 게임 구조가 바뀌어 **서버 모드**가 모든 문구를 한글화하고, **클라이언트 플러그인**이 글꼴과 글자 칸을 보정합니다. 둘 다 `SPT-KR-2.4.4-SPT5.0.zip` 하나에 들어 있습니다. 전역 문구와 함께 퀘스트, 스토리 대화, 상점, 로그인 화면까지 적용합니다.
+5.0은 게임 구조가 바뀌어 **서버 모드**가 모든 문구를 한글화하고, **클라이언트 플러그인**이 글꼴과 글자 칸을 보정합니다. 둘 다 `SPT-KR-2.4.5-SPT5.0.zip` 하나에 들어 있습니다. 전역 문구와 함께 퀘스트, 스토리 대화, 상점, 로그인 화면까지 적용합니다.
 
 1. 게임과 서버를 종료합니다.
 2. ZIP 안의 **SPT_Runtime과 BepInEx 폴더를 `EscapeFromTarkov.exe`가 있는 게임 폴더로** 끌어다 놓습니다. 설치 위치는 `SPT_Runtime/user/mods/SPT-Korean`과 `BepInEx/plugins/SPT-Korean`입니다.
@@ -74,7 +74,7 @@ It is separate from the stable release and only marks three Korean menu labels.
 
 Version 2.1.1 is prepared for publication. Install the single `SPT-KR-2.1.1.zip` by copying its BepInEx folder into the game root. Back up and remove the previous Korean server mod and duplicate plugin DLLs first. Both Korean and Korean–English modes are available in the native language setting. The matching local SPT server database is required. See the linked installation guide for supported profiles and verification limits.
 
-SPT 5.0.0 uses a separate package, `SPT-KR-2.4.4-SPT5.0.zip`. Copy its SPT_Runtime and BepInEx folders into the game root and select `한국어 (Korean)` or `한국어 (한영 병기)` in the game settings. As in 4.x, the first one shows English in quest names and objectives, item-description headers and raid exits; the second one adds it to item, achievement and location names. Select another language before removing the mod if the bilingual edition is active. The English in 2.4.4 has not been checked on game screens yet.
+SPT 5.0.0 uses a separate package, `SPT-KR-2.4.5-SPT5.0.zip`. Copy its SPT_Runtime and BepInEx folders into the game root and select `한국어 (Korean)` or `한국어 (한영 병기)` in the game settings. As in 4.x, the first one shows English in quest names and objectives, item-description headers and raid exits; the second one adds it to item, achievement and location names. Select another language before removing the mod if the bilingual edition is active. The English in 2.4.5 has not been checked on game screens yet.
 
 ## 라이선스 및 제보
 
