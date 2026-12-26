@@ -1,28 +1,19 @@
 using EFT.UI.Prestige;
 using HarmonyLib;
 using TMPro;
-using UnityEngine;
 
 namespace GoLani.KoreanModFix50.Patches;
 
-/// <summary>Shows the type and name on prestige reward cards.</summary>
-/// <remarks>
-/// Both lines share a 43 px header and use the ellipsis overflow mode, which hides the whole text when a line is
-/// taller than its box. A Korean line needs 20.7 px at 14 pt but gets about 18.5 px; a Latin line needs 15.4 px.
-/// </remarks>
+/// <summary>Shrinks names that are too long for a prestige reward card.</summary>
+/// <remarks>The type and the name have one line each, which the game cuts off with an ellipsis.</remarks>
 internal static class PrestigeRewardTitleFix
 {
-    // The empty space above and below Korean glyphs may extend past the box.
-    private const float VerticalOverhang = 2f;
     private const float MaxFontSize = 14f;
     private const float MinFontSize = 9f;
 
-    internal static void Enable(Harmony harmony)
-    {
-        var target = AccessTools.Method(typeof(PrestigeRewardView), nameof(PrestigeRewardView.Show))
-            ?? throw new MissingMethodException(nameof(PrestigeRewardView), nameof(PrestigeRewardView.Show));
-        harmony.Patch(target, postfix: new HarmonyMethod(typeof(PrestigeRewardTitleFix), nameof(AfterShow)));
-    }
+    internal static void Enable(Harmony harmony) =>
+        harmony.RunAfter(
+            typeof(PrestigeRewardView), nameof(PrestigeRewardView.Show), typeof(PrestigeRewardTitleFix), nameof(AfterShow));
 
     private static void AfterShow(PrestigeRewardView __instance)
     {
@@ -51,10 +42,6 @@ internal static class PrestigeRewardTitleFix
             return;
         }
 
-        var margin = text.margin;
-        text.margin = new Vector4(margin.x, -VerticalOverhang, margin.z, -VerticalOverhang);
-
-        // Long names shrink before they are cut off with an ellipsis.
         text.fontSizeMin = MinFontSize;
         text.fontSizeMax = MaxFontSize;
         text.enableAutoSizing = true;

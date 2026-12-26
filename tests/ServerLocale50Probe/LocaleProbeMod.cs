@@ -23,6 +23,37 @@ public record ProbeMetadata : IModMetadata
     public string License { get; init; } = "MIT";
 }
 
+/// <summary>Changes texts of the game in every language, as early as other mods can.</summary>
+[Injectable(TypePriority = OnLoadOrder.Preload + 1)]
+public class EarlyMod(LocaleTable localeTable, TemplateTable templateTable) : IOnLoad
+{
+    public const string GlobalKey = "5447a9cd4bdc2dbd208b4567 Name";
+    public const string QuestKey = "657315ddab5a49b71f098853 name";
+    public const string Addition = " (다른 모드)";
+
+    public Task OnLoadAsync(CancellationToken cancellationToken)
+    {
+        foreach (var locale in localeTable.Global.Values)
+        {
+            locale.AddTransformer(texts =>
+            {
+                texts![GlobalKey] += Addition;
+                return texts;
+            });
+        }
+
+        foreach (var texts in templateTable.Quests.Values.SelectMany(quest => quest.Localization?.Values.ToArray() ?? []))
+        {
+            if (texts.ContainsKey(QuestKey))
+            {
+                texts[QuestKey] += Addition;
+            }
+        }
+
+        return Task.CompletedTask;
+    }
+}
+
 /// <summary>Adds texts the way an item or quest mod does, between the two steps of the localization mod.</summary>
 [Injectable(TypePriority = OnLoadOrder.PostLoad + 1000)]
 public class OtherMod(LocaleTable localeTable, TemplateTable templateTable) : IOnLoad

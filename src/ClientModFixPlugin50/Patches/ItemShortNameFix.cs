@@ -7,22 +7,21 @@ using UnityEngine;
 
 namespace GoLani.KoreanModFix50.Patches;
 
-/// <summary>Shows the short item names on item tiles and in the title of container windows.</summary>
+/// <summary>Fits long short names into item tiles and the title of container windows.</summary>
 /// <remarks>
-/// The game made both boxes for Latin text. A line of Korean is taller than they are, and the overflow modes used
-/// there drop a line that does not fit, so the whole name disappears. The tile name gets room for two lines and
-/// shrinks when that is not enough; a title has one line and only shrinks.
+/// The game cuts off what is wider than the box. A tile name gets room for two lines and shrinks when that is not
+/// enough; a title has one line and only shrinks.
 /// </remarks>
 internal static class ItemShortNameFix
 {
-    // One line at the size of the game (11), or two lines at 9. At 7, every short name fits the narrowest tile.
+    // Two lines at nearly the size of the game (11). At 7, every short name fits the narrowest tile.
     private const float TileNameHeight = 24f;
     private const float TileMinFontSize = 7f;
-    // Pulls both lines together; Korean glyphs come with a lot of empty space above and below.
-    private const float LineSpacing = -30f;
-
-    private const float TitleOverhang = 4f;
     private const float TitleMinFontSize = 8f;
+
+    // A name with so few letters fits every tile on one line.
+    private const int AlwaysFits = 4;
+    private const string NoBreak = "<nobr>";
 
     // The game reuses tiles and windows, also after a change of the language.
     private static readonly Dictionary<int, Layout> Originals = [];
@@ -32,26 +31,27 @@ internal static class ItemShortNameFix
 
     internal static void Enable(Harmony harmony)
     {
-        Patch(harmony, typeof(GridItemView), nameof(GridItemView.UpdateItemName), nameof(AfterTileName));
-        Patch(harmony, typeof(GridWindow), nameof(GridWindow.Show), nameof(AfterWindowTitle));
-    }
-
-    private static void Patch(Harmony harmony, Type type, string method, string postfix)
-    {
-        var target = AccessTools.DeclaredMethod(type, method) ?? throw new MissingMethodException(type.Name, method);
-        harmony.Patch(target, postfix: new HarmonyMethod(typeof(ItemShortNameFix), postfix));
+        harmony.RunAfter(typeof(GridItemView), nameof(GridItemView.UpdateItemName), typeof(ItemShortNameFix), nameof(AfterTileName));
+        harmony.RunAfter(typeof(GridWindow), nameof(GridWindow.Show), typeof(ItemShortNameFix), nameof(AfterWindowTitle));
     }
 
     private static void AfterTileName(GridItemView __instance) => Run(() =>
     {
         var name = __instance.Caption;
-        if (Adjust(name, FitTile))
+        if (!Adjust(name, FitTile))
         {
-            name.text = KeepWordsWhole(name.text);
+            return;
+        }
+
+        var text = name.text;
+        if (text != null && text.Length > AlwaysFits && !text.Contains(NoBreak))
+        {
+            name.text = KeepWordsWhole(text);
         }
     });
 
-    private static void AfterWindowTitle(GridWindow __instance) => Run(() => Adjust(__instance._caption, FitTitle));
+    private static void AfterWindowTitle(GridWindow __instance) =>
+        Run(() => Adjust(__instance._caption, title => Shrink(title, TitleMinFontSize)));
 
     /// <summary>Fits a text once for Korean, or gives it back the layout of the game for another language.</summary>
     /// <returns>Whether the text is now fitted for Korean.</returns>
@@ -92,16 +92,8 @@ internal static class ItemShortNameFix
         }
 
         name.textWrappingMode = TextWrappingModes.Normal;
-        name.lineSpacing = LineSpacing;
         name.overflowMode = TextOverflowModes.Overflow;
         Shrink(name, TileMinFontSize);
-    }
-
-    private static void FitTitle(TMP_Text title)
-    {
-        var margin = title.margin;
-        title.margin = new Vector4(margin.x, -TitleOverhang, margin.z, -TitleOverhang);
-        Shrink(title, TitleMinFontSize);
     }
 
     private static void Shrink(TMP_Text text, float minFontSize)
@@ -118,7 +110,7 @@ internal static class ItemShortNameFix
     /// </remarks>
     private static string KeepWordsWhole(string text) => TagOrWord.Replace(
         LeadingSpace.Replace(text, "$1"),
-        match => match.Value[0] == '<' ? match.Value : $"<nobr>{match.Value}</nobr>");
+        match => match.Value[0] == '<' ? match.Value : $"{NoBreak}{match.Value}</nobr>");
 
     // An error in a fix must not reach the game code that shows the item.
     private static void Run(Action adjust)
@@ -136,10 +128,8 @@ internal static class ItemShortNameFix
     private sealed record Layout(
         Vector2 AnchorMin,
         Vector2 SizeDelta,
-        Vector4 Margin,
         TextWrappingModes Wrapping,
         TextOverflowModes Overflow,
-        float LineSpacing,
         float FontSize,
         float FontSizeMin,
         float FontSizeMax,
@@ -148,10 +138,8 @@ internal static class ItemShortNameFix
         internal static Layout Of(TMP_Text text) => new(
             text.rectTransform.anchorMin,
             text.rectTransform.sizeDelta,
-            text.margin,
             text.textWrappingMode,
             text.overflowMode,
-            text.lineSpacing,
             text.fontSize,
             text.fontSizeMin,
             text.fontSizeMax,
@@ -161,10 +149,8 @@ internal static class ItemShortNameFix
         {
             text.rectTransform.anchorMin = AnchorMin;
             text.rectTransform.sizeDelta = SizeDelta;
-            text.margin = Margin;
             text.textWrappingMode = Wrapping;
             text.overflowMode = Overflow;
-            text.lineSpacing = LineSpacing;
             text.enableAutoSizing = AutoSizing;
             text.fontSizeMin = FontSizeMin;
             text.fontSizeMax = FontSizeMax;

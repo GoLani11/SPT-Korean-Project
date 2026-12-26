@@ -21,6 +21,14 @@ PROBE = ROOT / "tests/ServerLocale50Probe"
 PROBE_DLL = "ServerLocale50Probe.dll"
 LANGUAGE_NAMES = {"kr": "한국어 (Korean)", "kr-en": "한국어 (한영 병기)"}
 OTHER_MOD_KEY = "korean-probe text"
+# The probe adds this to two texts of the game before most mods load. It must survive in both languages.
+OTHER_MOD_CHANGES = {"global": "5447a9cd4bdc2dbd208b4567 Name", "quests": "657315ddab5a49b71f098853 name"}
+OTHER_MOD_ADDITION = " (다른 모드)"
+# The server replaces this text with its own, which the mod translates.
+SERVER_TEXTS = dict.fromkeys(
+    ("UI/MainQuests/PvEWipeRequired", "UI/mainquest/pvewiperequired"),
+    "스토리 퀘스트를 이용하려면 SPT 런처에서 프로필을 초기화해야 합니다.",
+)
 
 
 def compare(served_texts: dict, expected: dict[str, dict[str, str]]) -> dict[str, dict[str, int]]:
@@ -113,6 +121,21 @@ def packaged_texts(locale_folder: Path) -> dict[str, dict[str, dict[str, str]]]:
     return {"kr": korean, "kr-en": korean | {name: korean[name] | read(name, "kr-en") for name in BILINGUAL_SOURCES}}
 
 
+def with_later_changes(packaged: dict[str, dict[str, dict[str, str]]]) -> dict[str, dict[str, dict[str, str]]]:
+    """Add what the server and the probe change after the package was applied.
+
+    The bilingual edition copies such a text from Korean, so it has no English there.
+    """
+    changed = {
+        source: {key: packaged["kr"][source][key] + OTHER_MOD_ADDITION} for source, key in OTHER_MOD_CHANGES.items()
+    }
+    changed["global"] |= SERVER_TEXTS
+    return {
+        language: {source: texts | changed.get(source, {}) for source, texts in sources.items()}
+        for language, sources in packaged.items()
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--server-root", type=Path, required=True, help="isolated copy containing SPT_Data")
@@ -162,7 +185,7 @@ def main() -> None:
                     raise SystemExit(f"Server did not finish loading; see {log_path}")
                 time.sleep(1)
         report = json.loads((probe / "report.json").read_text(encoding="utf-8"))
-        expected = packaged_texts(installed / "locale")
+        expected = with_later_changes(packaged_texts(installed / "locale"))
         result = check_report(report, expected)
         http = json.loads((root / "SPT_Data/configs/http.json").read_text(encoding="utf-8"))
         check_responses(f"{http['ip']}:{http['port']}", expected, deadline)

@@ -21,12 +21,10 @@ internal static class FontUpdateFreezeFix
 
     internal static void Enable(Harmony harmony)
     {
-        var target = AccessTools.Method(typeof(LocalizationManager), nameof(LocalizationManager.UpdateFonts), [typeof(string)])
-            ?? throw new MissingMethodException(nameof(LocalizationManager), nameof(LocalizationManager.UpdateFonts));
-        harmony.Patch(
-            target,
-            prefix: new HarmonyMethod(typeof(FontUpdateFreezeFix), nameof(BeforeUpdateFonts)),
-            postfix: new HarmonyMethod(typeof(FontUpdateFreezeFix), nameof(AfterUpdateFonts)));
+        // Closest to the game method, so an error in the patch of another mod cannot leave the warnings switched off.
+        var manager = typeof(LocalizationManager);
+        harmony.RunBefore(manager, nameof(LocalizationManager.UpdateFonts), typeof(FontUpdateFreezeFix), nameof(BeforeUpdateFonts), Priority.Last);
+        harmony.RunAfter(manager, nameof(LocalizationManager.UpdateFonts), typeof(FontUpdateFreezeFix), nameof(AfterUpdateFonts), Priority.First);
     }
 
     private static void BeforeUpdateFonts()

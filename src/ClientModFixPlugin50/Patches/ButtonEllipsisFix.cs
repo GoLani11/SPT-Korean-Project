@@ -15,15 +15,8 @@ internal static class ButtonEllipsisFix
     internal static void Enable(Harmony harmony)
     {
         // The first sets the overflow mode once. The second also runs when a button is shown again or the language changes.
-        Patch(harmony, nameof(DefaultUIButton.UpdateEllipsis));
-        Patch(harmony, nameof(DefaultUIButton.UpdateText));
-    }
-
-    private static void Patch(Harmony harmony, string method)
-    {
-        var target = AccessTools.DeclaredMethod(typeof(DefaultUIButton), method)
-            ?? throw new MissingMethodException(nameof(DefaultUIButton), method);
-        harmony.Patch(target, postfix: new HarmonyMethod(typeof(ButtonEllipsisFix), nameof(AfterUpdate)));
+        harmony.RunAfter(typeof(DefaultUIButton), nameof(DefaultUIButton.UpdateEllipsis), typeof(ButtonEllipsisFix), nameof(AfterUpdate));
+        harmony.RunAfter(typeof(DefaultUIButton), nameof(DefaultUIButton.UpdateText), typeof(ButtonEllipsisFix), nameof(AfterUpdate));
     }
 
     private static void AfterUpdate(DefaultUIButton __instance)

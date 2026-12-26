@@ -4,7 +4,6 @@ using EFT.UI.Insurance;
 using EFT.UI.Ragfair;
 using HarmonyLib;
 using TMPro;
-using UnityEngine;
 
 namespace GoLani.KoreanModFix50.Patches;
 
@@ -15,21 +14,18 @@ namespace GoLani.KoreanModFix50.Patches;
 /// </remarks>
 internal static class BilingualItemNameFix
 {
-    // Pulls both lines together; Korean glyphs come with a lot of empty space above and below.
-    private const float LineSpacing = -30f;
-    private const float VerticalOverhang = 4f;
     private const float MarketRowHeight = 40f;
     private const float HandbookMinFontSize = 11f;
 
     internal static void Enable(Harmony harmony)
     {
-        Patch(harmony, typeof(OfferItemDescription), nameof(OfferItemDescription.SetItemName), nameof(AfterOfferName));
-        Patch(harmony, typeof(SubcategoryView), nameof(SubcategoryView.Show), nameof(AfterMarketRow));
-        Patch(harmony, typeof(SubcategoryView), nameof(SubcategoryView.SetExpandedStatus), nameof(AfterMarketRow));
-        Patch(harmony, typeof(EntityListElement), nameof(EntityListElement.Show), nameof(AfterHandbookRow));
-        Patch(harmony, typeof(ItemSpecificationPanel), nameof(ItemSpecificationPanel.UpdateNameLabel), nameof(AfterInspectTitle));
-        Patch(harmony, typeof(RepairWindow), nameof(RepairWindow.UpdateInfoWindowParameters), nameof(AfterRepairTitle));
-        Patch(harmony, typeof(InsuranceWindow), nameof(InsuranceWindow.UpdateInfoWindowParameters), nameof(AfterInsuranceTitle));
+        var fix = typeof(BilingualItemNameFix);
+        harmony.RunAfter(typeof(OfferItemDescription), nameof(OfferItemDescription.SetItemName), fix, nameof(AfterOfferName));
+        harmony.RunAfter(typeof(SubcategoryView), nameof(SubcategoryView.Show), fix, nameof(AfterMarketRow));
+        harmony.RunAfter(typeof(EntityListElement), nameof(EntityListElement.Show), fix, nameof(AfterHandbookRow));
+        harmony.RunAfter(typeof(ItemSpecificationPanel), nameof(ItemSpecificationPanel.UpdateNameLabel), fix, nameof(AfterInspectTitle));
+        harmony.RunAfter(typeof(RepairWindow), nameof(RepairWindow.UpdateInfoWindowParameters), fix, nameof(AfterRepairTitle));
+        harmony.RunAfter(typeof(InsuranceWindow), nameof(InsuranceWindow.UpdateInfoWindowParameters), fix, nameof(AfterInsuranceTitle));
     }
 
     /// <summary>Puts a name on one line where a second line cannot fit.</summary>
@@ -41,19 +37,12 @@ internal static class BilingualItemNameFix
         }
     }
 
-    private static void Patch(Harmony harmony, Type type, string method, string postfix)
-    {
-        var target = AccessTools.DeclaredMethod(type, method) ?? throw new MissingMethodException(type.Name, method);
-        harmony.Patch(target, postfix: new HarmonyMethod(typeof(BilingualItemNameFix), postfix));
-    }
-
     private static void AfterOfferName(OfferItemDescription __instance) => Run(() =>
     {
         var name = __instance._offerItemName;
         if (name != null && HasTwoLines(name))
         {
             name.overflowMode = TextOverflowModes.Overflow;
-            name.lineSpacing = LineSpacing;
         }
     });
 
@@ -65,9 +54,6 @@ internal static class BilingualItemNameFix
         if (name != null && row != null && HasTwoLines(name))
         {
             row.preferredHeight = MarketRowHeight;
-            name.lineSpacing = LineSpacing;
-            var margin = name.margin;
-            name.margin = new Vector4(margin.x, -VerticalOverhang, margin.z, -VerticalOverhang);
         }
     });
 
@@ -78,7 +64,6 @@ internal static class BilingualItemNameFix
         {
             name.fontSizeMin = HandbookMinFontSize;
             name.fontSizeMax = name.fontSize;
-            name.lineSpacing = LineSpacing;
             name.enableAutoSizing = true;
         }
     });
