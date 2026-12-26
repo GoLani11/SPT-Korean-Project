@@ -11,7 +11,7 @@ namespace GoLani.KoreanModFix50;
 public sealed class Plugin : BasePlugin
 {
     public const string Id = "com.GoLani.koreanpatchfix";
-    public const string Version = "2.4.5";
+    public const string Version = "2.4.6";
 
     internal static ManualLogSource Logger { get; private set; } = null!;
 
@@ -22,6 +22,7 @@ public sealed class Plugin : BasePlugin
         Enable(nameof(FontUpdateFreezeFix), () => FontUpdateFreezeFix.Enable(harmony));
         Enable(nameof(KoreanBoldFontFix), () => KoreanBoldFontFix.Enable(harmony));
         Enable(nameof(HiddenLineFix), () => HiddenLineFix.Enable(harmony));
+        Enable(nameof(ButtonEllipsisFix), () => ButtonEllipsisFix.Enable(harmony));
         Enable(nameof(GesturePhraseFix), () => GesturePhraseFix.Enable(harmony));
         Enable(nameof(PrestigeRewardTitleFix), () => PrestigeRewardTitleFix.Enable(harmony));
         Enable(nameof(BilingualItemNameFix), () => BilingualItemNameFix.Enable(harmony));

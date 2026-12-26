@@ -1,10 +1,16 @@
 # Status
 
+## SPT 5.0 localization 2.4.6 — 2026-12-26
+
+The purchase button of the flea market still showed `…` with 2.4.5, so the height of the line was not its cause. The game shows `…` alone when a label is too narrow; a line that is too tall disappears completely. The width of a button label comes from a second, hidden label, and it is too small for Korean. Why it is too small is not known. Of the 236 buttons of this kind in the scanned game files, 231 let the text pass the edge of the label and look right. The other five cut it off: purchase and remove an offer, add an offer, change and send. `ButtonEllipsisFix` makes them behave like the rest while a Korean language is active. No text changed.
+
+The isolated check with the official Windows x64 server matched all 51,919 packaged values in both languages and the answers to the game's requests. The contract project and all 17 Python tests pass, and the builds report zero warnings. The button has not been checked on a rendered game screen. No GitHub release, tag or upload was created.
+
 ## SPT 5.0 localization 2.4.5 — 2026-12-26
 
-The purchase button of the flea market showed only `…`, and the voice commands and gestures of the Y menu had no text. The cause is the same as for the prestige titles and the item tiles: TextMeshPro drops a line that is taller than its box, and a Korean line is 1.48 times as high as the font size instead of 1.1 times. The button label gets about 33 pixels and needs 35.5; a voice command gets 15 and needs 17.8. The new `HiddenLineFix` corrects the height check itself instead of single screens. It applies to the ellipsis and truncate overflow modes while a Korean language is active. The game files contain 131 text boxes of fixed height that show English but hid Korean, and more whose height is set by a layout. `GesturePhraseFix` shrinks the one voice command that is wider than its label, `응급처치 키트가 필요해!`. No text changed.
+The voice commands and gestures of the Y menu had no text. The cause is the same as for the prestige titles and the item tiles: TextMeshPro drops a line that is taller than its box, and a Korean line is 1.48 times as high as the font size instead of 1.1 times. A voice command gets 15 pixels and needs 17.8. The new `HiddenLineFix` corrects the height check itself instead of single screens. It applies to the ellipsis and truncate overflow modes while a Korean language is active. The game files contain 131 text boxes of fixed height that show English but hid Korean, and more whose height is set by a layout. `GesturePhraseFix` shrinks the one voice command that is wider than its label, `응급처치 키트가 필요해!`. No text changed.
 
-The isolated check with the official Windows x64 server matched all 51,919 packaged values in both languages and the answers to the game's requests. The contract project and all 17 Python tests pass, and the builds report zero warnings. The two fixes have not been checked on rendered game screens. No GitHub release, tag or upload was created.
+The isolated check with the official Windows x64 server matched all 51,919 packaged values in both languages and the answers to the game's requests. The contract project and all 17 Python tests pass, and the builds report zero warnings. This version was also meant to fix the purchase button of the flea market, but did not; see 2.4.6. No GitHub release, tag or upload was created.
 
 ## SPT 5.0 localization 2.4.4 — 2026-12-26
 

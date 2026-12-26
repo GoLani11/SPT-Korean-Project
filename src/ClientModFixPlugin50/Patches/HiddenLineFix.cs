@@ -8,8 +8,8 @@ namespace GoLani.KoreanModFix50.Patches;
 /// <remarks>
 /// With the ellipsis and truncate overflow modes, TextMeshPro drops a line that is taller than its box. A Korean line
 /// is 1.48 times as high as the font size and a Latin one 1.1 times, only because of the empty space in the Korean font.
-/// So the text disappeared, or only "…" was left, where the same box shows English. The check now accepts the
-/// difference. The box itself, the position of the text and the width check stay as they are.
+/// So the text disappeared where the same box shows English. The check now accepts the difference. The box itself,
+/// the position of the text and the width check stay as they are.
 /// </remarks>
 internal static class HiddenLineFix
 {
