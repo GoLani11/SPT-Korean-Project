@@ -11,7 +11,7 @@ namespace GoLani.KoreanModFix50;
 public sealed class Plugin : BasePlugin
 {
     public const string Id = "com.GoLani.koreanpatchfix";
-    public const string Version = "2.4.3";
+    public const string Version = "2.4.4";
 
     internal static ManualLogSource Logger { get; private set; } = null!;
 
@@ -23,6 +23,7 @@ public sealed class Plugin : BasePlugin
         Enable(nameof(KoreanBoldFontFix), () => KoreanBoldFontFix.Enable(harmony));
         Enable(nameof(PrestigeRewardTitleFix), () => PrestigeRewardTitleFix.Enable(harmony));
         Enable(nameof(BilingualItemNameFix), () => BilingualItemNameFix.Enable(harmony));
+        Enable(nameof(ItemShortNameFix), () => ItemShortNameFix.Enable(harmony));
     }
 
     // A failed fix must not stop the others or the game.
