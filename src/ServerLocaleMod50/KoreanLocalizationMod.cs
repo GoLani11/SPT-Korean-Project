@@ -12,7 +12,7 @@ public record ModMetadata : IModMetadata
     public string Name { get; init; } = "SPT Korean Localization";
     public string Author { get; init; } = "Golani";
     public List<string>? Contributors { get; init; }
-    public SemanticVersioning.Version Version { get; init; } = new("2.4.2");
+    public SemanticVersioning.Version Version { get; init; } = new("2.4.3");
     public SemanticVersioning.Range SptVersion { get; init; } = new("~5.0.0");
     public bool HasPrepatcher { get; init; }
     public List<string>? Incompatibilities { get; init; }
@@ -28,6 +28,7 @@ public record ModMetadata : IModMetadata
 [Injectable(TypePriority = OnLoadOrder.PostLoad + 1)]
 public class KoreanLocalizationMod(
     ISptLogger<KoreanLocalizationMod> logger,
+    PackagedGlobalTexts packagedTexts,
     LocaleTable localeTable,
     TemplateTable templateTable,
     ShopTable shopTable)
@@ -58,7 +59,7 @@ public class KoreanLocalizationMod(
         var directory = LocalePatcher.PackagedLocaleDirectory;
 
         // Read everything first so a broken package never leaves a half-translated database.
-        var global = LocalePatcher.Load(directory, "global.kr.json");
+        var global = packagedTexts.Korean;
         var quests = LocalePatcher.Load(directory, "quests.kr.json");
         var dialogue = LocalePatcher.Load(directory, "dialogue.kr.json");
         var shop = LocalePatcher.Load(directory, "shop.kr.json");

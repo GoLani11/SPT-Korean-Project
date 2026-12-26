@@ -12,7 +12,7 @@ import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-MOD_VERSION = "2.4.2"
+MOD_VERSION = "2.4.3"
 SPT_VERSION = "5.0.0"
 DLL_NAME = "GoLani.KoreanLocalization.Server50.dll"
 PLUGIN_NAME = "GoLani.KoreanModFix50.dll"
@@ -61,16 +61,21 @@ def check_translations(translation_root: Path) -> dict[str, bytes]:
 
 
 def check_bilingual(path: Path, korean: dict[str, str]) -> bytes:
-    """The bilingual edition must keep every Korean text and only add English around it."""
+    """The bilingual edition must keep every Korean text and only add English around it.
+
+    The package leaves out the texts that are the same in both editions; the server mod takes them from the
+    Korean edition.
+    """
     texts = read_json(path)
     if list(texts) != list(korean):
         raise SystemExit(f"{path.name}: keys or key order differ from the Korean edition")
     lost = [key for key, value in korean.items() if value.strip() not in texts[key]]
     if lost:
         raise SystemExit(f"{path.name}: Korean text is missing from {len(lost)} entries: {lost[:5]}")
-    if texts == korean:
+    changed = {key: value for key, value in texts.items() if value != korean[key]}
+    if not changed:
         raise SystemExit(f"{path.name}: no English was added")
-    return path.read_bytes()
+    return (json.dumps(changed, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
 
 
 def write_archive(archive: Path, payloads: dict[str, bytes]) -> None:

@@ -13,6 +13,7 @@ namespace GoLani.KoreanLocalization;
 [Injectable(TypePriority = LoadPriority)]
 public class BilingualLanguageMod(
     ISptLogger<BilingualLanguageMod> logger,
+    PackagedGlobalTexts packagedTexts,
     LocaleTable localeTable,
     TemplateTable templateTable,
     ShopTable shopTable)
@@ -41,7 +42,8 @@ public class BilingualLanguageMod(
 
     private void Register()
     {
-        var global = LocalePatcher.LoadBilingual(LocalePatcher.PackagedLocaleDirectory, "global");
+        var global = LocalePatcher.LoadBilingual(
+            LocalePatcher.PackagedLocaleDirectory, "global.kr-en.json", packagedTexts.Korean);
         var koreanGlobal = localeTable.Global[LocalePatcher.KoreanLocaleId];
         var koreanMenu = localeTable.Menu[LocalePatcher.KoreanLocaleId];
 
