@@ -1,12 +1,18 @@
 # Status
 
+## SPT 5.0 localization 2.4.4 — 2026-12-26
+
+Item tiles show Korean short names again. The name box of a tile is 16 pixels high and one line of Korean needs 16.3, so the game dropped the whole line; Latin names such as `MPX` need 12.4 and stayed visible. The new `ItemShortNameFix` of the client plugin gives the name room for two lines, shrinks long names from 11 to at least 7 points and breaks lines only between words. Titles of container windows had the same problem and are fixed too. Other languages keep the layout of the game. No text changed.
+
+Calculated with the glyph widths of the game's fonts, all 3,956 short names of placeable items fit: 3,667 stay on one line at full size, 115 on one slightly smaller line and 174 use two lines. The isolated check with the official Windows x64 server matched all 51,919 packaged values in both languages and the answers to the game's requests. The contract project and all 17 Python tests pass, and the builds report zero warnings. The fix has not been checked on rendered game screens. No GitHub release, tag or upload was created.
+
 ## SPT 5.0 localization 2.4.3 — 2026-12-26
 
 The client plugin fixes two problems found in the log of a game session with 2.4.0. After a language change, bold fonts had no Korean fallback any more: the plugin had replaced the game's Korean font in their lists, and the game never adds a missing one again. The plugin now puts it back before the game reorders the lists. The game also froze for 1.8 seconds at start and 2.1 seconds on each language change, mostly because it logged 5,914 to 9,532 warnings about empty texts; warnings are now paused during this step.
 
 `global.kr-en.json` contains only the 6,226 texts that differ from the Korean edition, and the server reads the Korean texts once instead of twice. In a benchmark of the loading code this reduced the memory kept from 25.4 to 16.2 MB. No text changed; the texts come from `spt-korean-translate` branch `spt-5.0`, commit `7589cb38b0bfcc0f43725590eb949a1267477a46`.
 
-The isolated check with the official Windows x64 server matched all 51,919 packaged values in both languages and the answers to the game's requests. The contract project and all 17 Python tests pass, and the builds report zero warnings. The two font fixes have not been run in the game yet. No GitHub release, tag or upload was created.
+The isolated check with the official Windows x64 server matched all 51,919 packaged values in both languages and the answers to the game's requests. The contract project and all 17 Python tests pass, and the builds report zero warnings. Both font fixes were confirmed in the game: the font update took 226 ms at start and 24 to 52 ms on a language change, and bold Korean kept its typeface. No GitHub release, tag or upload was created.
 
 ## SPT 5.0 localization 2.4.2 — 2026-12-24
 

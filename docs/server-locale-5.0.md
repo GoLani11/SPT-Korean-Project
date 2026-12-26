@@ -75,6 +75,7 @@ Each fix is enabled separately, and `BepInEx/LogOutput.log` lists the result. Te
 | `FontUpdateFreezeFix` | all | Shortens the freeze of about two seconds at game start and on every language change. The game logs one warning for each empty text while it fills its font; the fix leaves out warnings, but not errors, during this step and logs its duration. |
 | `KoreanBoldFontFix` | both | Bold Korean gets its own typeface, so all syllables of a text have the same weight. Assigns the Korean font to `kr-en`. |
 | `PrestigeRewardTitleFix` | both | Shows the type and name on prestige reward cards, which the game hides because Korean is taller than the box. |
+| `ItemShortNameFix` | both | Shows the short names on item tiles and in the titles of container windows, which the game hides because Korean is taller than the box. A long tile name shrinks from 11 to at least 7 and may use two lines; line breaks come only between words. |
 | `BilingualItemNameFix` | `kr-en` | Fits two-line item names into the flea market offers and item list and the handbook list, and joins them into one line in the inspect, repair and insurance window titles. |
 
 ## Build and package
@@ -90,7 +91,7 @@ python tools/package_server_mod50.py --game-root D:/SPT
 
 The command checks payload keys, key order and blanks against the pinned English inputs, requires the
 bilingual file to keep every Korean text, runs `tests/ServerLocale50Contract`, builds both parts and writes a
-deterministic `artifacts/release-2.4.3-spt5/SPT-KR-2.4.3-SPT5.0.zip` with `SHA256SUMS.txt` and
+deterministic `artifacts/release-2.4.4-spt5/SPT-KR-2.4.4-SPT5.0.zip` with `SHA256SUMS.txt` and
 `verification.json`. The archive contains only `SPT_Runtime/user/mods/SPT-Korean` and
 `BepInEx/plugins/SPT-Korean`.
 
@@ -112,5 +113,6 @@ The server's global locale is case-insensitive. Two pairs of source keys differ 
 Verified on 2026-12-26 with the official Windows x64 server of SPT 5.0.0: all 51,919 values matched in both
 languages. The prestige cards and bold text were confirmed in the game with the Korean edition of 2.3.0. The English
 that 2.4.1 adds to the Korean edition and the bilingual edition have not been checked on rendered game screens.
-The font fixes of 2.4.3 have not been run in the game yet; `Fonts were updated in … ms` and a non-empty
-`Korean bold typeface is used by` line after each language change in `BepInEx/LogOutput.log` confirm them.
+The font fixes of 2.4.3 were confirmed in the game: the font update took 226 ms at start and 24 to 52 ms on a language
+change, and bold Korean kept its typeface. The short name fix of 2.4.4 has not been checked on rendered game screens.
+Calculated with the glyph widths of the game's fonts, all 3,956 short names of placeable items fit their tiles.

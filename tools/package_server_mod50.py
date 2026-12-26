@@ -12,7 +12,7 @@ import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-MOD_VERSION = "2.4.3"
+MOD_VERSION = "2.4.4"
 SPT_VERSION = "5.0.0"
 DLL_NAME = "GoLani.KoreanLocalization.Server50.dll"
 PLUGIN_NAME = "GoLani.KoreanModFix50.dll"
