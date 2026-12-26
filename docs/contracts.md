@@ -16,7 +16,7 @@ For each dataset, the archive copies the translation repository's `input/en.json
 
 The public locale IDs are `kr` for the existing Korean display and `kr-en` for full Korean-English display. The native language list displays `kr` as `한국어 (Korean)` and places `kr-en`, displayed as `한국어 (한영 병기)`, immediately after it. The game owns selection persistence and reload behavior.
 
-The SPT 5.0 package is independent: `SPT-KR-2.4.5-SPT5.0.zip`, produced by `tools/package_server_mod50.py`. It reuses the server mod GUID `com.golani.korean` and the plugin GUID `com.GoLani.koreanpatchfix`. It contains exactly ten files: the mod DLL, six locale payloads and two licenses under `SPT_Runtime/user/mods/SPT-Korean`, and the plugin DLL under `BepInEx/plugins/SPT-Korean`. `global.kr-en.json` contains only the texts that differ from `global.kr.json`. The server offers `kr` and `kr-en` as separate languages. As in 4.x, `kr` keeps English in quest names and objectives, item-description headers and raid exits. See [the 5.0 localization](server-locale-5.0.md).
+The SPT 5.0 package is independent: `SPT-KR-2.4.6-SPT5.0.zip`, produced by `tools/package_server_mod50.py`. It reuses the server mod GUID `com.golani.korean` and the plugin GUID `com.GoLani.koreanpatchfix`. It contains exactly ten files: the mod DLL, six locale payloads and two licenses under `SPT_Runtime/user/mods/SPT-Korean`, and the plugin DLL under `BepInEx/plugins/SPT-Korean`. `global.kr-en.json` contains only the texts that differ from `global.kr.json`. The server offers `kr` and `kr-en` as separate languages. As in 4.x, `kr` keeps English in quest names and objectives, item-description headers and raid exits. See [the 5.0 localization](server-locale-5.0.md).
 
 ## Archive Layouts
 

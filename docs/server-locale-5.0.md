@@ -74,7 +74,8 @@ Each fix is enabled separately, and `BepInEx/LogOutput.log` lists the result. Te
 | --- | --- | --- |
 | `FontUpdateFreezeFix` | all | Shortens the freeze of about two seconds at game start and on every language change. The game logs one warning for each empty text while it fills its font; the fix leaves out warnings, but not errors, during this step and logs its duration. |
 | `KoreanBoldFontFix` | both | Bold Korean gets its own typeface, so all syllables of a text have the same weight. Assigns the Korean font to `kr-en`. |
-| `HiddenLineFix` | both | Shows Korean in every text box that was made for the height of Latin text, such as the purchase button of the flea market and the voice command and gesture menu. The game dropped such lines or left only `…`. |
+| `HiddenLineFix` | both | Shows Korean in every text box that was made for the height of Latin text, such as the voice command and gesture menu. The game dropped such lines. |
+| `ButtonEllipsisFix` | both | Shows the text of the five buttons that had only `…`, such as the purchase button of the flea market. |
 | `GesturePhraseFix` | both | Shrinks voice commands that are wider than their label. |
 | `PrestigeRewardTitleFix` | both | Shows the type and name on prestige reward cards, which the game hides because Korean is taller than the box. |
 | `ItemShortNameFix` | both | Shows the short names on item tiles and in the titles of container windows, which the game hides because Korean is taller than the box. A long tile name shrinks from 11 to at least 7 and may use two lines; line breaks come only between words. |
@@ -93,7 +94,7 @@ python tools/package_server_mod50.py --game-root D:/SPT
 
 The command checks payload keys, key order and blanks against the pinned English inputs, requires the
 bilingual file to keep every Korean text, runs `tests/ServerLocale50Contract`, builds both parts and writes a
-deterministic `artifacts/release-2.4.5-spt5/SPT-KR-2.4.5-SPT5.0.zip` with `SHA256SUMS.txt` and
+deterministic `artifacts/release-2.4.6-spt5/SPT-KR-2.4.6-SPT5.0.zip` with `SHA256SUMS.txt` and
 `verification.json`. The archive contains only `SPT_Runtime/user/mods/SPT-Korean` and
 `BepInEx/plugins/SPT-Korean`.
 
@@ -117,4 +118,4 @@ languages. The prestige cards and bold text were confirmed in the game with the 
 that 2.4.1 adds to the Korean edition and the bilingual edition have not been checked on rendered game screens.
 The font fixes of 2.4.3 were confirmed in the game: the font update took 226 ms at start and 24 to 52 ms on a language
 change, and bold Korean kept its typeface. The short names of 2.4.4 were confirmed in the game.
-The hidden line and voice command fixes of 2.4.5 have not been checked on rendered game screens.
+The voice command menu of 2.4.5 and the purchase button of 2.4.6 have not been confirmed in the game yet.
