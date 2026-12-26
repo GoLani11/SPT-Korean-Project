@@ -1,5 +1,13 @@
 # Status
 
+## SPT 5.0 localization 2.4.3 — 2026-12-26
+
+The client plugin fixes two problems found in the log of a game session with 2.4.0. After a language change, bold fonts had no Korean fallback any more: the plugin had replaced the game's Korean font in their lists, and the game never adds a missing one again. The plugin now puts it back before the game reorders the lists. The game also froze for 1.8 seconds at start and 2.1 seconds on each language change, mostly because it logged 5,914 to 9,532 warnings about empty texts; warnings are now paused during this step.
+
+`global.kr-en.json` contains only the 6,226 texts that differ from the Korean edition, and the server reads the Korean texts once instead of twice. In a benchmark of the loading code this reduced the memory kept from 25.4 to 16.2 MB. No text changed; the texts come from `spt-korean-translate` branch `spt-5.0`, commit `7589cb38b0bfcc0f43725590eb949a1267477a46`.
+
+The isolated check with the official Windows x64 server matched all 51,919 packaged values in both languages and the answers to the game's requests. The contract project and all 17 Python tests pass, and the builds report zero warnings. The two font fixes have not been run in the game yet. No GitHub release, tag or upload was created.
+
 ## SPT 5.0 localization 2.4.2 — 2026-12-24
 
 Item short names use the Korean of 4.x again. 863 names whose English did not change had become English in 5.0 (`루블` → `RUB`), and 117 new items with the same English name, mostly color variants, now match them. No other text changed. The texts come from `spt-korean-translate` branch `spt-5.0`, commit `7589cb38b0bfcc0f43725590eb949a1267477a46`.

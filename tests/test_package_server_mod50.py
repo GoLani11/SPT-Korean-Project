@@ -41,6 +41,16 @@ class ServerMod50PackageTests(unittest.TestCase):
         expected += [f"locale/{name}.kr-en.json" for name in package.BILINGUAL_SOURCES]
         self.assertEqual(sorted(payloads), sorted(expected))
 
+    def test_bilingual_file_contains_only_the_texts_that_differ(self):
+        for name, data in package.check_translations(self.root).items():
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        self.assertEqual(json.loads((self.root / "locale/global.kr-en.json").read_bytes()), {"a Name": "아이템\n(Item)"})
+        texts = verify.packaged_texts(self.root / "locale")
+        self.assertEqual(texts["kr"]["global"], self.texts["global"][1])
+        self.assertEqual(texts["kr-en"], {**texts["kr"], "global": self.bilingual})
+
     def test_bilingual_edition_must_keep_the_korean_text(self):
         path = self.root / "output/spt-5.0.0/global.kr-en.json"
         korean = self.texts["global"][1]

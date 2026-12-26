@@ -105,12 +105,12 @@ def check_responses(address: str, expected: dict[str, dict[str, dict[str, str]]]
 
 
 def packaged_texts(locale_folder: Path) -> dict[str, dict[str, dict[str, str]]]:
-    """The bilingual edition has files only for sources that differ from the Korean edition."""
+    """The bilingual files contain only the texts that differ from the Korean edition."""
     def read(name: str, language: str) -> dict[str, str]:
-        file = language if name in BILINGUAL_SOURCES else "kr"
-        return json.loads((locale_folder / f"{name}.{file}.json").read_text(encoding="utf-8"))
+        return json.loads((locale_folder / f"{name}.{language}.json").read_text(encoding="utf-8"))
 
-    return {language: {name: read(name, language) for name in SOURCES} for language in LANGUAGE_NAMES}
+    korean = {name: read(name, "kr") for name in SOURCES}
+    return {"kr": korean, "kr-en": korean | {name: korean[name] | read(name, "kr-en") for name in BILINGUAL_SOURCES}}
 
 
 def main() -> None:

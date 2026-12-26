@@ -44,7 +44,8 @@ var serialized = JsonSerializer.SerializeToElement(menu).GetProperty("menu");
 Require(serialized.GetProperty("EXIT").GetString() == "종료", "menu value");
 Require(serialized.GetProperty("OTHER").GetString() == "그대로", "menu preservation");
 
-// Bilingual: English is added only to our own Korean. Texts changed or added by other mods are copied.
+// Bilingual: English is added only to our own Korean. Texts without a bilingual one, and texts changed or added by
+// other mods, are copied.
 var texts = new Dictionary<string, BilingualText>
 {
     ["item Name"] = new("새 이름", "새 이름\n(New name)"),
@@ -92,14 +93,15 @@ try
     }
 
     // Bilingual texts are paired with the Korean ones, and of two keys that differ only by case the last one wins.
-    File.WriteAllText(Path.Combine(temporary.FullName, "global.kr.json"), """{"Boss":"보스\n","boss":"보스","a":"이름"}""");
-    File.WriteAllText(Path.Combine(temporary.FullName, "global.kr-en.json"), """{"Boss":"보스\n (Boss)","boss":"보스 (Boss)","a":"이름"}""");
-    var paired = LocalePatcher.LoadBilingual(temporary.FullName, "global");
-    Require(paired.Count == 2 && paired["BOSS"] == new BilingualText("보스", "보스 (Boss)"), "bilingual pairs");
+    // The file leaves out texts that are the same in both editions.
+    var korean = new Dictionary<string, string> { ["Boss"] = "보스\n", ["boss"] = "보스", ["a"] = "이름" };
+    File.WriteAllText(Path.Combine(temporary.FullName, "global.kr-en.json"), """{"Boss":"보스\n (Boss)","boss":"보스 (Boss)"}""");
+    var paired = LocalePatcher.LoadBilingual(temporary.FullName, "global.kr-en.json", korean);
+    Require(paired.Count == 1 && paired["BOSS"] == new BilingualText("보스", "보스 (Boss)"), "bilingual pairs");
     File.WriteAllText(Path.Combine(temporary.FullName, "global.kr-en.json"), """{"other":"이름 (Name)"}""");
     try
     {
-        LocalePatcher.LoadBilingual(temporary.FullName, "global");
+        LocalePatcher.LoadBilingual(temporary.FullName, "global.kr-en.json", korean);
         Require(false, "unpaired bilingual text was accepted");
     }
     catch (InvalidDataException)

@@ -4,7 +4,7 @@
         <TargetFramework>net10.0</TargetFramework>
         <RootNamespace>GoLani.KoreanModFix50</RootNamespace>
         <AssemblyName>GoLani.KoreanModFix50</AssemblyName>
-        <Version>2.4.2</Version>
+        <Version>2.4.3</Version>
         <Authors>Golani</Authors>
         <Description>SPT 5.0 Korean client UI fixes</Description>
         <ImplicitUsings>enable</ImplicitUsings>

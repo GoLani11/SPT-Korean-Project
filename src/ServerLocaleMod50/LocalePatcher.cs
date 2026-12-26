@@ -150,18 +150,18 @@ public static class LocalePatcher
     }
 
     /// <summary>
-    /// Loads the texts that differ between the editions. The server keeps the global locale
-    /// case-insensitively, so the last of two keys that differ only by case wins here as well.
+    /// Loads the bilingual texts, which the package contains only where they differ from the Korean ones. The server
+    /// keeps the global locale case-insensitively, so the last of two keys that differ only by case wins here as well.
     /// </summary>
-    public static Dictionary<string, BilingualText> LoadBilingual(string directory, string source)
+    public static Dictionary<string, BilingualText> LoadBilingual(
+        string directory, string fileName, IReadOnlyDictionary<string, string> korean)
     {
-        var korean = Load(directory, $"{source}.kr.json");
         var texts = new Dictionary<string, BilingualText>(StringComparer.OrdinalIgnoreCase);
-        foreach (var (key, bilingual) in Load(directory, $"{source}.kr-en.json"))
+        foreach (var (key, bilingual) in Load(directory, fileName))
         {
             if (!korean.TryGetValue(key, out var value))
             {
-                throw new InvalidDataException($"한영 병기 파일에만 있는 항목입니다: {source} {key}");
+                throw new InvalidDataException($"한영 병기 파일에만 있는 항목입니다: {fileName} {key}");
             }
 
             texts[key] = new BilingualText(value, bilingual);

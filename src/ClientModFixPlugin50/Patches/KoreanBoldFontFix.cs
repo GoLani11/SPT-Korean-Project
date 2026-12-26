@@ -23,6 +23,10 @@ internal static class KoreanBoldFontFix
     private const int FirstBoldSlot = 6;
     private const int LastBoldSlot = 9;
 
+    // Fonts whose fallback list holds the bold typeface in place of the game's Korean font.
+    private static readonly List<TMP_FontAsset> ChangedFonts = [];
+
+    private static TMP_FontAsset? _korean;
     private static TMP_FontAsset? _koreanBold;
 
     internal static void Enable(Harmony harmony)
@@ -35,11 +39,13 @@ internal static class KoreanBoldFontFix
             postfix: new HarmonyMethod(typeof(KoreanBoldFontFix), nameof(AfterUpdateFonts)));
     }
 
-    // The game moves the font listed for a language to the front, but knows nothing about the bilingual edition.
     private static void BeforeUpdateFonts(LocalizationManager __instance)
     {
         try
         {
+            RestoreFallbacks();
+
+            // The game moves the font listed for a language to the front, but knows nothing about the bilingual edition.
             var fonts = __instance._languageSpecificFallBacks;
             if (fonts != null && fonts.ContainsKey(GameLanguage.Korean) && !fonts.ContainsKey(GameLanguage.Bilingual))
             {
@@ -48,16 +54,19 @@ internal static class KoreanBoldFontFix
         }
         catch (Exception exception)
         {
-            Plugin.Logger.LogError($"Korean font could not be registered for {GameLanguage.Bilingual}: {exception}");
+            Plugin.Logger.LogError($"Korean fonts could not be prepared: {exception}");
         }
     }
 
-    // The game rebuilds the fallback lists here at startup and on every language change.
+    // The game reorders the fallback lists here at startup and on every language change.
     private static void AfterUpdateFonts(string __0)
     {
         try
         {
-            Apply(GameLanguage.IsKoreanId(__0));
+            if (GameLanguage.IsKoreanId(__0))
+            {
+                Apply();
+            }
         }
         catch (Exception exception)
         {
@@ -65,39 +74,42 @@ internal static class KoreanBoldFontFix
         }
     }
 
-    private static void Apply(bool isKorean)
+    // The game leaves its Korean font where it is and moves the others behind it. It never adds a missing one again,
+    // so without this step bold fonts would have no Korean at all after a language change.
+    private static void RestoreFallbacks()
+    {
+        foreach (var font in ChangedFonts)
+        {
+            var fallbacks = font.fallbackFontAssetTable;
+            var index = fallbacks?.IndexOf(_koreanBold) ?? -1;
+            if (index >= 0)
+            {
+                fallbacks![index] = _korean;
+            }
+        }
+
+        ChangedFonts.Clear();
+    }
+
+    private static void Apply()
     {
         var fonts = LoadedFonts();
-        var korean = fonts.FirstOrDefault(font => font != _koreanBold && font.name.Contains(KoreanFontName));
-        if (isKorean && korean != null && _koreanBold == null)
+        _korean = fonts.FirstOrDefault(font => font != _koreanBold && font.name.Contains(KoreanFontName));
+        if (_korean == null)
         {
-            _koreanBold = CreateBold(korean);
+            Plugin.Logger.LogWarning($"{KoreanFontName} was not found; bold Korean text is unchanged.");
+            return;
         }
 
         if (_koreanBold == null)
         {
-            if (isKorean)
-            {
-                Plugin.Logger.LogWarning($"{KoreanFontName} was not found; bold Korean text is unchanged.");
-            }
-
-            return;
+            _koreanBold = CreateBold(_korean);
         }
 
-        var changed = new List<string>();
         foreach (var font in fonts)
         {
             var fallbacks = font.fallbackFontAssetTable;
-            if (fallbacks == null)
-            {
-                continue;
-            }
-
-            while (fallbacks.Remove(_koreanBold))
-            {
-            }
-
-            var index = isKorean && korean != null ? fallbacks.IndexOf(korean) : -1;
+            var index = fallbacks?.IndexOf(_korean) ?? -1;
             if (index < 0)
             {
                 continue;
@@ -105,18 +117,15 @@ internal static class KoreanBoldFontFix
 
             if (font.name.Contains("Bold"))
             {
-                fallbacks[index] = _koreanBold;
-                changed.Add(font.name);
+                fallbacks![index] = _koreanBold;
+                ChangedFonts.Add(font);
             }
 
             // Drops glyphs cached before the bold typeface was in place.
             font.ReadFontAssetDefinition();
         }
 
-        if (isKorean)
-        {
-            Plugin.Logger.LogInfo($"Korean bold typeface is used by: {string.Join(", ", changed)}");
-        }
+        Plugin.Logger.LogInfo($"Korean bold typeface is used by: {string.Join(", ", ChangedFonts.Select(font => font.name))}");
     }
 
     private static List<TMP_FontAsset> LoadedFonts()
