@@ -102,7 +102,7 @@ python tools/package_server_mod50.py --game-root D:/SPT
 
 The command checks payload keys, key order and blanks against the pinned English inputs, requires the
 bilingual file to keep every Korean text, runs `tests/ServerLocale50Contract`, builds both parts and writes a
-deterministic `artifacts/release-2.4.7-spt5/SPT-KR-2.4.7-SPT5.0.zip` with `SHA256SUMS.txt` and
+deterministic `artifacts/release-2.4.8-spt5/SPT-KR-2.4.8-SPT5.0.zip` with `SHA256SUMS.txt` and
 `verification.json`. The archive contains only `SPT_Runtime/user/mods/SPT-Korean` and
 `BepInEx/plugins/SPT-Korean`.
 
@@ -127,4 +127,4 @@ that 2.4.1 adds to the Korean edition and the bilingual edition have not been ch
 The font fixes of 2.4.3 were confirmed in the game: the font update took 226 ms at start and 24 to 52 ms on a language
 change, and bold Korean kept its typeface. The short names of 2.4.4 were confirmed in the game.
 The voice command menu of 2.4.5 and the purchase button of 2.4.6 were confirmed in the game.
-The line height of 2.4.7 has not been checked on rendered game screens yet.
+The line height of 2.4.7 was confirmed in the game. The hideout names of 2.4.8 have not been checked on rendered game screens yet.

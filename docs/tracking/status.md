@@ -1,5 +1,11 @@
 # Status
 
+## SPT 5.0 localization 2.4.8 — 2026-12-27
+
+The names in the hideout customization menu follow one pattern. Walls, floors and ceilings now all end in 벽, 바닥 or 천장 (`벽돌` → `벽돌 벽`, `리놀륨` → `리놀륨 바닥`; only the wallpaper ends in 벽지). Posters, which mixed English titles, Korean titles and quotation marks, are all a Korean title followed by 포스터, as in 4.x. The tabs and headers use the same words as the items: 표적지 instead of 표적, 피규어 instead of 기념품. Decorations that had one name in the menu and another as a reward, although the Russian original uses the same one, now match. Three wrong names were corrected: Parquet, Geshen and a ceiling that showed `!!!TEMP!!!`. In all, 228 global texts and two shop texts changed; no code changed. The rules are in the translation guides of `spt-korean-translate`, branch `spt-5.0`, commit `2670775e61fd9343978c1eb59a279795e1c518ac`.
+
+The isolated check with the official Windows x64 server matched all 51,919 packaged values in both languages, with the exceptions described for 2.4.7, and the answers to the game's requests. The contract project and all 17 Python tests pass, and the builds report zero warnings. The new names have not been checked on rendered game screens. No GitHub release, tag or upload was created.
+
 ## SPT 5.0 localization 2.4.7 — 2026-12-26
 
 Texts that another mod changes are kept in Korean. The server mod ran after most mods and overwrote their changes to names, descriptions and quests, while every other language kept them; a test mod on an isolated server showed this. It now runs before other mods (`OnLoadOrder.Preload - 1`), and the server check covers it. The same check showed that the server itself replaces the text on resetting a profile for the story tasks: SPT names its launcher, while our Korean still named the website of the official game. The Korean text now names the launcher.
@@ -8,7 +14,7 @@ The Korean font now has the line height of the Latin fonts, 1.10 instead of 1.48
 
 Each client fix can be turned off in `BepInEx/config/com.GoLani.koreanpatchfix.cfg`, runs after the patches of other mods on the same method and, for names of up to four letters, no longer changes the text. A patch on `SubcategoryView.SetExpandedStatus` that never took effect was removed. See decision 0009.
 
-The isolated check with the official Windows x64 server matched all 51,919 packaged values in both languages, except four that the server or the test mod changes, which it checked separately, and the answers to the game's requests. The contract project and all 17 Python tests pass, and the builds report zero warnings. The new line height has not been checked on rendered game screens, and no published SPT 5.0 mod was tested together with this one. No GitHub release, tag or upload was created.
+The isolated check with the official Windows x64 server matched all 51,919 packaged values in both languages, except four that the server or the test mod changes, which it checked separately, and the answers to the game's requests. The contract project and all 17 Python tests pass, and the builds report zero warnings. The new line height was confirmed in the game on 2026-12-27. No published SPT 5.0 mod was tested together with this one. No GitHub release, tag or upload was created.
 
 ## SPT 5.0 localization 2.4.6 — 2026-12-26
 
