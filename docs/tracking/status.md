@@ -1,10 +1,16 @@
 # Status
 
+## SPT 5.0 localization 2.4.5 — 2026-12-26
+
+The purchase button of the flea market showed only `…`, and the voice commands and gestures of the Y menu had no text. The cause is the same as for the prestige titles and the item tiles: TextMeshPro drops a line that is taller than its box, and a Korean line is 1.48 times as high as the font size instead of 1.1 times. The button label gets about 33 pixels and needs 35.5; a voice command gets 15 and needs 17.8. The new `HiddenLineFix` corrects the height check itself instead of single screens. It applies to the ellipsis and truncate overflow modes while a Korean language is active. The game files contain 131 text boxes of fixed height that show English but hid Korean, and more whose height is set by a layout. `GesturePhraseFix` shrinks the one voice command that is wider than its label, `응급처치 키트가 필요해!`. No text changed.
+
+The isolated check with the official Windows x64 server matched all 51,919 packaged values in both languages and the answers to the game's requests. The contract project and all 17 Python tests pass, and the builds report zero warnings. The two fixes have not been checked on rendered game screens. No GitHub release, tag or upload was created.
+
 ## SPT 5.0 localization 2.4.4 — 2026-12-26
 
 Item tiles show Korean short names again. The name box of a tile is 16 pixels high and one line of Korean needs 16.3, so the game dropped the whole line; Latin names such as `MPX` need 12.4 and stayed visible. The new `ItemShortNameFix` of the client plugin gives the name room for two lines, shrinks long names from 11 to at least 7 points and breaks lines only between words. Titles of container windows had the same problem and are fixed too. Other languages keep the layout of the game. No text changed.
 
-Calculated with the glyph widths of the game's fonts, all 3,956 short names of placeable items fit: 3,667 stay on one line at full size, 115 on one slightly smaller line and 174 use two lines. The isolated check with the official Windows x64 server matched all 51,919 packaged values in both languages and the answers to the game's requests. The contract project and all 17 Python tests pass, and the builds report zero warnings. The fix has not been checked on rendered game screens. No GitHub release, tag or upload was created.
+Calculated with the glyph widths of the game's fonts, all 3,956 short names of placeable items fit: 3,667 stay on one line at full size, 115 on one slightly smaller line and 174 use two lines. The isolated check with the official Windows x64 server matched all 51,919 packaged values in both languages and the answers to the game's requests. The contract project and all 17 Python tests pass, and the builds report zero warnings. The short names were confirmed in the game. No GitHub release, tag or upload was created.
 
 ## SPT 5.0 localization 2.4.3 — 2026-12-26
 
