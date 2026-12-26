@@ -9,6 +9,7 @@
 - `0006-native-locale-mode-switch`: Combine both locale payloads in each version package and expose them through the native language setting.
 - `0007-spt-5-server-mod`: Localize SPT 5.0 with one server mod instead of extending the net48 client plugin.
 - `0008-spt-5-bilingual-language`: Offer the SPT 5.0 bilingual edition as a second game language and ship an IL2CPP client plugin for fonts and text boxes.
+- `0009-spt-5-mod-compatibility`: Localize before other mods and give Korean the line height of the Latin fonts.
 
 ## Candidate Topics
 

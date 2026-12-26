@@ -12,7 +12,7 @@ public record ModMetadata : IModMetadata
     public string Name { get; init; } = "SPT Korean Localization";
     public string Author { get; init; } = "Golani";
     public List<string>? Contributors { get; init; }
-    public SemanticVersioning.Version Version { get; init; } = new("2.4.6");
+    public SemanticVersioning.Version Version { get; init; } = new("2.4.7");
     public SemanticVersioning.Range SptVersion { get; init; } = new("~5.0.0");
     public bool HasPrepatcher { get; init; }
     public List<string>? Incompatibilities { get; init; }
@@ -25,7 +25,11 @@ public record ModMetadata : IModMetadata
 /// SPT 5.0 moved quest, dialogue and shop texts out of the global locale, so all five sources are
 /// patched in memory. Files under SPT_Data are never modified.
 /// </summary>
-[Injectable(TypePriority = OnLoadOrder.PostLoad + 1)]
+/// <remarks>
+/// It runs before other mods. They then change our Korean the same way as the other languages, instead of having
+/// their changes to texts of the game overwritten.
+/// </remarks>
+[Injectable(TypePriority = LoadPriority)]
 public class KoreanLocalizationMod(
     ISptLogger<KoreanLocalizationMod> logger,
     PackagedGlobalTexts packagedTexts,
@@ -34,6 +38,7 @@ public class KoreanLocalizationMod(
     ShopTable shopTable)
     : IOnLoad
 {
+    public const int LoadPriority = OnLoadOrder.Preload - 1;
     private const string KoreanLocaleName = "한국어 (Korean)";
 
     public Task OnLoadAsync(CancellationToken cancellationToken)

@@ -20,7 +20,7 @@ internal static class KoreanBoldFontFix
     private const string KoreanFontName = "NotoSans-Korean";
 
     // TextMeshPro weight table slots for 600 to 900, the ones the game's Latin fonts map to bold.
-    private const int FirstBoldSlot = 6;
+    internal const int FirstBoldSlot = 6;
     private const int LastBoldSlot = 9;
 
     // Fonts whose fallback list holds the bold typeface in place of the game's Korean font.
@@ -31,12 +31,9 @@ internal static class KoreanBoldFontFix
 
     internal static void Enable(Harmony harmony)
     {
-        var target = AccessTools.Method(typeof(LocalizationManager), nameof(LocalizationManager.UpdateFonts), [typeof(string)])
-            ?? throw new MissingMethodException(nameof(LocalizationManager), nameof(LocalizationManager.UpdateFonts));
-        harmony.Patch(
-            target,
-            prefix: new HarmonyMethod(typeof(KoreanBoldFontFix), nameof(BeforeUpdateFonts)),
-            postfix: new HarmonyMethod(typeof(KoreanBoldFontFix), nameof(AfterUpdateFonts)));
+        var manager = typeof(LocalizationManager);
+        harmony.RunBefore(manager, nameof(LocalizationManager.UpdateFonts), typeof(KoreanBoldFontFix), nameof(BeforeUpdateFonts));
+        harmony.RunAfter(manager, nameof(LocalizationManager.UpdateFonts), typeof(KoreanBoldFontFix), nameof(AfterUpdateFonts), Priority.Normal);
     }
 
     private static void BeforeUpdateFonts(LocalizationManager __instance)

@@ -1,16 +1,26 @@
 # Status
 
+## SPT 5.0 localization 2.4.7 — 2026-12-26
+
+Texts that another mod changes are kept in Korean. The server mod ran after most mods and overwrote their changes to names, descriptions and quests, while every other language kept them; a test mod on an isolated server showed this. It now runs before other mods (`OnLoadOrder.Preload - 1`), and the server check covers it. The same check showed that the server itself replaces the text on resetting a profile for the story tasks: SPT names its launcher, while our Korean still named the website of the official game. The Korean text now names the launcher.
+
+The Korean font now has the line height of the Latin fonts, 1.10 instead of 1.48 times the font size. `KoreanLineHeightFix` sets it in the font and replaces `HiddenLineFix`, which had to adjust every single text the game laid out, including those of other mods. All 11,172 Hangul syllables stay inside the Latin line. The other fixes lost the overhangs and negative line spacing they needed for the taller line. Calculated with the glyph widths of the game's fonts, all short names still fit, and two-line names are larger than before. Lines of long Korean texts are about a quarter closer together.
+
+Each client fix can be turned off in `BepInEx/config/com.GoLani.koreanpatchfix.cfg`, runs after the patches of other mods on the same method and, for names of up to four letters, no longer changes the text. A patch on `SubcategoryView.SetExpandedStatus` that never took effect was removed. See decision 0009.
+
+The isolated check with the official Windows x64 server matched all 51,919 packaged values in both languages, except four that the server or the test mod changes, which it checked separately, and the answers to the game's requests. The contract project and all 17 Python tests pass, and the builds report zero warnings. The new line height has not been checked on rendered game screens, and no published SPT 5.0 mod was tested together with this one. No GitHub release, tag or upload was created.
+
 ## SPT 5.0 localization 2.4.6 — 2026-12-26
 
 The purchase button of the flea market still showed `…` with 2.4.5, so the height of the line was not its cause. The game shows `…` alone when a label is too narrow; a line that is too tall disappears completely. The width of a button label comes from a second, hidden label, and it is too small for Korean. Why it is too small is not known. Of the 236 buttons of this kind in the scanned game files, 231 let the text pass the edge of the label and look right. The other five cut it off: purchase and remove an offer, add an offer, change and send. `ButtonEllipsisFix` makes them behave like the rest while a Korean language is active. No text changed.
 
-The isolated check with the official Windows x64 server matched all 51,919 packaged values in both languages and the answers to the game's requests. The contract project and all 17 Python tests pass, and the builds report zero warnings. The button has not been checked on a rendered game screen. No GitHub release, tag or upload was created.
+The isolated check with the official Windows x64 server matched all 51,919 packaged values in both languages and the answers to the game's requests. The contract project and all 17 Python tests pass, and the builds report zero warnings. The button was confirmed in the game. No GitHub release, tag or upload was created.
 
 ## SPT 5.0 localization 2.4.5 — 2026-12-26
 
 The voice commands and gestures of the Y menu had no text. The cause is the same as for the prestige titles and the item tiles: TextMeshPro drops a line that is taller than its box, and a Korean line is 1.48 times as high as the font size instead of 1.1 times. A voice command gets 15 pixels and needs 17.8. The new `HiddenLineFix` corrects the height check itself instead of single screens. It applies to the ellipsis and truncate overflow modes while a Korean language is active. The game files contain 131 text boxes of fixed height that show English but hid Korean, and more whose height is set by a layout. `GesturePhraseFix` shrinks the one voice command that is wider than its label, `응급처치 키트가 필요해!`. No text changed.
 
-The isolated check with the official Windows x64 server matched all 51,919 packaged values in both languages and the answers to the game's requests. The contract project and all 17 Python tests pass, and the builds report zero warnings. This version was also meant to fix the purchase button of the flea market, but did not; see 2.4.6. No GitHub release, tag or upload was created.
+The isolated check with the official Windows x64 server matched all 51,919 packaged values in both languages and the answers to the game's requests. The contract project and all 17 Python tests pass, and the builds report zero warnings. The voice command menu was confirmed in the game. This version was also meant to fix the purchase button of the flea market, but did not; see 2.4.6. No GitHub release, tag or upload was created.
 
 ## SPT 5.0 localization 2.4.4 — 2026-12-26
 

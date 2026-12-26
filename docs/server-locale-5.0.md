@@ -55,13 +55,19 @@ mod the server has no menu texts for `kr-en`.
 
 ## Behavior
 
-- Patches Korean at `OnLoadOrder.PostLoad + 1` and changes server memory only. `SPT_Data` files stay untouched,
-  so removing the mod folder restores the official Korean.
+- Patches Korean at `OnLoadOrder.Preload - 1`, before other mods, and changes server memory only. `SPT_Data` files
+  stay untouched, so removing the mod folder restores the official Korean.
+- Changes that another mod makes to a text of the game stay, as in every other language. Up to 2.4.6 this mod ran at
+  `PostLoad + 1` and overwrote those of mods that load earlier.
 - All Korean payloads are read before anything is patched. If one is missing or empty, the mod logs the
   error, leaves the official Korean in place and lets the server start.
 - Quest, dialogue and shop texts are written only to blocks that already own the key. Quests and
   dialogues added by other mods keep their own text.
-- The global locale uses a lazy-load transformer. Mods that register theirs later still win.
+- The server itself replaces one text, how to reset a profile for the story tasks, with its own English in every
+  language. `ServerTextMod` translates it at `PostLoad + 1`. Up to 2.4.6 the Korean text named the website of the
+  official game instead of the SPT launcher.
+- The global locale uses a lazy-load transformer. Transformers run in the order they were added, so this one is
+  first.
 - The game must be set to one of the two Korean languages. English and other languages are not modified.
 - The mod GUID stays `com.golani.korean` and the supported range is `~5.0.0`.
 
@@ -69,16 +75,18 @@ mod the server has no menu texts for `kr-en`.
 
 `BepInEx/plugins/SPT-Korean/GoLani.KoreanModFix50.dll` needs the BepInEx 6 IL2CPP loader that SPT 5.0 ships.
 Each fix is enabled separately, and `BepInEx/LogOutput.log` lists the result. Texts work without the plugin.
+`BepInEx/config/com.GoLani.koreanpatchfix.cfg`, written on the first start, turns single fixes off if one gets in the
+way of another mod. The fixes run after the patches of other mods on the same method, so they fit the final text.
 
 | Fix | Language | Effect |
 | --- | --- | --- |
 | `FontUpdateFreezeFix` | all | Shortens the freeze of about two seconds at game start and on every language change. The game logs one warning for each empty text while it fills its font; the fix leaves out warnings, but not errors, during this step and logs its duration. |
 | `KoreanBoldFontFix` | both | Bold Korean gets its own typeface, so all syllables of a text have the same weight. Assigns the Korean font to `kr-en`. |
-| `HiddenLineFix` | both | Shows Korean in every text box that was made for the height of Latin text, such as the voice command and gesture menu. The game dropped such lines. |
+| `KoreanLineHeightFix` | both | Gives a line of Korean the height of a Latin line (1.10 instead of 1.48 times the font size), in the font itself. The game drops lines that are taller than their box, so Korean was missing in boxes made for Latin text. Lines of longer texts move closer together. Other languages get the game's value back. |
 | `ButtonEllipsisFix` | both | Shows the text of the five buttons that had only `…`, such as the purchase button of the flea market. |
 | `GesturePhraseFix` | both | Shrinks voice commands that are wider than their label. |
-| `PrestigeRewardTitleFix` | both | Shows the type and name on prestige reward cards, which the game hides because Korean is taller than the box. |
-| `ItemShortNameFix` | both | Shows the short names on item tiles and in the titles of container windows, which the game hides because Korean is taller than the box. A long tile name shrinks from 11 to at least 7 and may use two lines; line breaks come only between words. |
+| `PrestigeRewardTitleFix` | both | Shrinks a type or name that is too long for a prestige reward card. |
+| `ItemShortNameFix` | both | Fits long short names into item tiles and the titles of container windows. A tile name shrinks from 11 to at least 7 and may use two lines; line breaks come only between words. |
 | `BilingualItemNameFix` | `kr-en` | Fits two-line item names into the flea market offers and item list and the handbook list, and joins them into one line in the inspect, repair and insurance window titles. |
 
 ## Build and package
@@ -94,7 +102,7 @@ python tools/package_server_mod50.py --game-root D:/SPT
 
 The command checks payload keys, key order and blanks against the pinned English inputs, requires the
 bilingual file to keep every Korean text, runs `tests/ServerLocale50Contract`, builds both parts and writes a
-deterministic `artifacts/release-2.4.6-spt5/SPT-KR-2.4.6-SPT5.0.zip` with `SHA256SUMS.txt` and
+deterministic `artifacts/release-2.4.7-spt5/SPT-KR-2.4.7-SPT5.0.zip` with `SHA256SUMS.txt` and
 `verification.json`. The archive contains only `SPT_Runtime/user/mods/SPT-Korean` and
 `BepInEx/plugins/SPT-Korean`.
 
@@ -106,7 +114,7 @@ python tools/verify_server_mod50.py --server-root <isolated server copy> --serve
 
 The tool refuses a server that already has mods or profiles. It installs the server part of the ZIP and the
 test-only `tests/ServerLocale50Probe` mod and starts the server. For both languages it compares every packaged
-text with the values the server holds after loading, checks that a text added by another mod is present, and
+text with the values the server holds after loading, checks that texts added or changed by another mod are kept, and
 compares the answers to the game's language, global locale and menu requests. Both mod folders are removed
 afterwards. Change the port in the copy's `SPT_Data/configs/http.json` if another server is running.
 
@@ -118,4 +126,5 @@ languages. The prestige cards and bold text were confirmed in the game with the 
 that 2.4.1 adds to the Korean edition and the bilingual edition have not been checked on rendered game screens.
 The font fixes of 2.4.3 were confirmed in the game: the font update took 226 ms at start and 24 to 52 ms on a language
 change, and bold Korean kept its typeface. The short names of 2.4.4 were confirmed in the game.
-The voice command menu of 2.4.5 and the purchase button of 2.4.6 have not been confirmed in the game yet.
+The voice command menu of 2.4.5 and the purchase button of 2.4.6 were confirmed in the game.
+The line height of 2.4.7 has not been checked on rendered game screens yet.

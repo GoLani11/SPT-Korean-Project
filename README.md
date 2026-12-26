@@ -6,11 +6,11 @@
 
 Golani가 제작하고 Gomeng이 배포를 돕는 SPT 한글화 프로젝트입니다. **`SPT-KR-2.1.1.zip` 하나**에 기본 한글판, 전체 한영 병기판과 한국어 UI 보정을 제공합니다.
 
-**SPT 5.0.0은 별도의 패키지(2.4.6)를 사용합니다.** 아래 [SPT 5.0](#spt-50) 항목을 따르세요. `SPT-KR-2.1.1.zip`은 5.0에서 작동하지 않습니다.
+**SPT 5.0.0은 별도의 패키지(2.4.7)를 사용합니다.** 아래 [SPT 5.0](#spt-50) 항목을 따르세요. `SPT-KR-2.1.1.zip`은 5.0에서 작동하지 않습니다.
 
 ## SPT 5.0
 
-5.0은 게임 구조가 바뀌어 **서버 모드**가 모든 문구를 한글화하고, **클라이언트 플러그인**이 글꼴과 글자 칸을 보정합니다. 둘 다 `SPT-KR-2.4.6-SPT5.0.zip` 하나에 들어 있습니다. 전역 문구와 함께 퀘스트, 스토리 대화, 상점, 로그인 화면까지 적용합니다.
+5.0은 게임 구조가 바뀌어 **서버 모드**가 모든 문구를 한글화하고, **클라이언트 플러그인**이 글꼴과 글자 칸을 보정합니다. 둘 다 `SPT-KR-2.4.7-SPT5.0.zip` 하나에 들어 있습니다. 전역 문구와 함께 퀘스트, 스토리 대화, 상점, 로그인 화면까지 적용합니다.
 
 1. 게임과 서버를 종료합니다.
 2. ZIP 안의 **SPT_Runtime과 BepInEx 폴더를 `EscapeFromTarkov.exe`가 있는 게임 폴더로** 끌어다 놓습니다. 설치 위치는 `SPT_Runtime/user/mods/SPT-Korean`과 `BepInEx/plugins/SPT-Korean`입니다.
@@ -21,7 +21,9 @@ Golani가 제작하고 Gomeng이 배포를 돕는 SPT 한글화 프로젝트입�
 
 게임 파일을 고치지 않으므로 두 `SPT-Korean` 폴더만 지우면 원래 한국어로 돌아갑니다. **한영 병기를 쓰고 있었다면 지우기 전에 게임 언어를 `한국어 (Korean)`로 바꾸세요.** 모드가 없으면 서버에 한영 병기 언어가 없어 메뉴 문구를 불러오지 못합니다.
 
-두 언어의 전체 문구가 적용되는지는 정식 서버에서 자동으로 검증했습니다. 게임 화면은 2.3.0 한글판에서만 확인했고, 한글판에 다시 넣은 영문과 한영 병기판은 아직 확인하지 않았습니다. 구현과 검증 범위는 [5.0 한글화 문서](docs/server-locale-5.0.md)를 참고하세요.
+다른 모드가 바꾸거나 추가한 문구는 한국어에서도 그대로 유지됩니다. 한글화를 다른 모드보다 먼저 적용하기 때문입니다. 화면을 바꾸는 다른 모드와 겹치면 게임을 한 번 실행한 뒤 `BepInEx/config/com.GoLani.koreanpatchfix.cfg`에서 해당 보정만 `false`로 끌 수 있습니다.
+
+두 언어의 전체 문구가 적용되는지는 정식 서버에서 자동으로 검증했습니다. 게임 화면은 2.4.6까지 일부 화면만 확인했고, 2.4.7에서 바꾼 한글 줄 높이는 아직 확인하지 않았습니다. 구현과 검증 범위는 [5.0 한글화 문서](docs/server-locale-5.0.md)를 참고하세요.
 
 ## 설치와 업데이트 (3.8.3~4.1.5)
 
@@ -74,7 +76,7 @@ It is separate from the stable release and only marks three Korean menu labels.
 
 Version 2.1.1 is prepared for publication. Install the single `SPT-KR-2.1.1.zip` by copying its BepInEx folder into the game root. Back up and remove the previous Korean server mod and duplicate plugin DLLs first. Both Korean and Korean–English modes are available in the native language setting. The matching local SPT server database is required. See the linked installation guide for supported profiles and verification limits.
 
-SPT 5.0.0 uses a separate package, `SPT-KR-2.4.6-SPT5.0.zip`. Copy its SPT_Runtime and BepInEx folders into the game root and select `한국어 (Korean)` or `한국어 (한영 병기)` in the game settings. As in 4.x, the first one shows English in quest names and objectives, item-description headers and raid exits; the second one adds it to item, achievement and location names. Select another language before removing the mod if the bilingual edition is active. The English in 2.4.6 has not been checked on game screens yet.
+SPT 5.0.0 uses a separate package, `SPT-KR-2.4.7-SPT5.0.zip`. Copy its SPT_Runtime and BepInEx folders into the game root and select `한국어 (Korean)` or `한국어 (한영 병기)` in the game settings. As in 4.x, the first one shows English in quest names and objectives, item-description headers and raid exits; the second one adds it to item, achievement and location names. Select another language before removing the mod if the bilingual edition is active. The English in 2.4.7 has not been checked on game screens yet.
 
 ## 라이선스 및 제보
 
