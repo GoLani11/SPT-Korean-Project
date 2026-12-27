@@ -1,8 +1,8 @@
 # Architecture
 
-## Current release: 3.0.0
+## Current release: 3.0.1
 
-`SPT-KR-3.0.0.zip` is one archive for SPT 3.8.3 to 5.0.0. It joins two parts that do not share code. Each part is inactive on the versions of the other one:
+`SPT-KR-3.0.1.zip` is one archive for SPT 3.8.3 to 5.0.0. It joins two parts that do not share code. Each part is inactive on the versions of the other one:
 
 | Part | SPT | Why it is inactive elsewhere |
 | --- | --- | --- |
@@ -32,7 +32,7 @@ See [runtime details](client-locale-prototype.md) for the five hooks and validat
 
 ## Release flow
 
-`tools/package_release.py` checks the translations, builds the 5.0 parts, adds the files of the published 2.1.1 ZIP after comparing its SHA-256, and writes the deterministic archive with `SHA256SUMS.txt` and `verification.json` to `artifacts/release-3.0.0`. `tools/verify_server_mod50.py` then installs the archive into real servers of SPT 5.0 and 4.1.
+`tools/package_release.py` checks the translations, builds the 5.0 parts, adds the files of the published 2.1.1 ZIP after comparing its SHA-256, and writes the deterministic archive with `SHA256SUMS.txt` and `verification.json` to `artifacts/release-3.0.1`. `tools/verify_server_mod50.py` then installs the archive into real servers of SPT 5.0 and 4.1.
 
 `tools/package_client_release.py` rebuilds the 2.1.1 plugin when it has to change. It builds the client and contracts, verifies Windows .NET Framework plus available Unity Mono runtimes, stages both language modes, creates a deterministic archive, validates exact paths and hashes, and reruns the locale contract on extracted ZIP contents. It also writes release notes, upload instructions, SHA-256 and `verification.json` to `artifacts/release-2.1.1`.
 

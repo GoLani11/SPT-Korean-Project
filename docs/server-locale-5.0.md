@@ -97,12 +97,11 @@ way of another mod. The fixes run after the patches of other mods on the same me
 | Fix | Language | Effect |
 | --- | --- | --- |
 | `FontUpdateFreezeFix` | all | Shortens the freeze of about two seconds at game start and on every language change. The game logs one warning for each empty text while it fills its font; the fix leaves out warnings, but not errors, during this step and logs its duration. |
-| `KoreanBoldFontFix` | both | Bold Korean gets its own typeface, so all syllables of a text have the same weight. Assigns the Korean font to `kr-en`. |
+| `KoreanBoldFontFix` | both | Bold Korean gets its own typeface, so all syllables of a text have the same weight. It keeps the letter spacing of the regular font, because the game measures many buttons and tabs with a hidden bold copy of the text and cuts off what is wider. Assigns the Korean font to `kr-en`. |
 | `KoreanLineHeightFix` | both | Gives a line of Korean the height of a Latin line (1.10 instead of 1.48 times the font size), in the font itself. The game drops lines that are taller than their box, so Korean was missing in boxes made for Latin text. Lines of longer texts move closer together. Other languages get the game's value back. |
-| `ButtonEllipsisFix` | both | Shows the text of the five buttons that had only `…`, such as the purchase button of the flea market. |
 | `GesturePhraseFix` | both | Shrinks voice commands that are wider than their label. |
 | `PrestigeRewardTitleFix` | both | Shrinks a type or name that is too long for a prestige reward card. |
-| `ItemShortNameFix` | both | Fits long short names into item tiles and the titles of container windows. A tile name shrinks from 11 to at least 7 and may use two lines; line breaks come only between words. |
+| `ItemShortNameFix` | both | Fits long short names into item tiles, quick slots and the titles of container windows. A tile name shrinks from 11 to at least 7 and may use two lines; line breaks come only between words. A quick slot has one line, so its name only shrinks. |
 | `BilingualItemNameFix` | `kr-en` | Fits two-line item names into the flea market offers and item list and the handbook list, and joins them into one line in the inspect, repair and insurance window titles. |
 
 ## Build and package
@@ -118,7 +117,7 @@ python tools/package_release.py --game-root D:/SPT
 
 The command checks payload keys, key order and blanks against the pinned English inputs, requires the
 bilingual file to keep every Korean text, runs `tests/ServerLocale50Contract`, builds both parts, adds the files of the
-2.1.1 ZIP and writes a deterministic `artifacts/release-3.0.0/SPT-KR-3.0.0.zip` with `SHA256SUMS.txt` and
+2.1.1 ZIP and writes a deterministic `artifacts/release-3.0.1/SPT-KR-3.0.1.zip` with `SHA256SUMS.txt` and
 `verification.json`.
 
 ## Server verification
@@ -145,6 +144,9 @@ change, and bold Korean kept its typeface. The short names of 2.4.4 were confirm
 The voice command menu of 2.4.5 and the purchase button of 2.4.6 were confirmed in the game.
 The line height of 2.4.7 was confirmed in the game. The hideout names of 2.4.8 were confirmed in the
 game on 2026-12-27.
+
+The map names, buttons, tabs and quick slots of 3.0.1 were checked in the running game on 2026-12-27, with an isolated
+server and copies of the profiles. No raid was started.
 
 Verified on 2026-12-27 with the one ZIP of 3.0.0: all 51,919 values on the server of SPT 5.0.0, and a silent start on the
 official server of SPT 4.1.2. With 2.4.8 the same 4.1.2 server reported a critical error. The real plugin filters of

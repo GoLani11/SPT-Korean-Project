@@ -7,10 +7,10 @@ using UnityEngine;
 
 namespace GoLani.KoreanModFix50.Patches;
 
-/// <summary>Fits long short names into item tiles and the title of container windows.</summary>
+/// <summary>Fits long short names into item tiles, quick slots and the title of container windows.</summary>
 /// <remarks>
 /// The game cuts off what is wider than the box. A tile name gets room for two lines and shrinks when that is not
-/// enough; a title has one line and only shrinks.
+/// enough; quick slots and titles have one line, so their names only shrink.
 /// </remarks>
 internal static class ItemShortNameFix
 {
@@ -32,6 +32,7 @@ internal static class ItemShortNameFix
     internal static void Enable(Harmony harmony)
     {
         harmony.RunAfter(typeof(GridItemView), nameof(GridItemView.UpdateItemName), typeof(ItemShortNameFix), nameof(AfterTileName));
+        harmony.RunAfter(typeof(QuickSlotView), nameof(QuickSlotView.SetItem), typeof(ItemShortNameFix), nameof(AfterQuickSlotItem));
         harmony.RunAfter(typeof(GridWindow), nameof(GridWindow.Show), typeof(ItemShortNameFix), nameof(AfterWindowTitle));
     }
 
@@ -49,6 +50,14 @@ internal static class ItemShortNameFix
             name.text = KeepWordsWhole(text);
         }
     });
+
+    // The game writes the name after this. The compiler copied ShowInfoPanel into BoundItemView.Show, so a hook there
+    // would miss the numbered slots.
+    private static void AfterQuickSlotItem(QuickSlotView __instance) => Run(() => Adjust(__instance.Caption, name =>
+    {
+        name.overflowMode = TextOverflowModes.Overflow;
+        Shrink(name, TileMinFontSize);
+    }));
 
     private static void AfterWindowTitle(GridWindow __instance) =>
         Run(() => Adjust(__instance._caption, title => Shrink(title, TitleMinFontSize)));

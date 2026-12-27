@@ -1,5 +1,15 @@
 # Status
 
+## Release 3.0.1, ready but not published — 2026-12-27
+
+In the Korean-only edition the map selection of SPT 5.0 showed `…` instead of map names. The cause was our own bold typeface. The game measures the text of many buttons and tabs with a hidden bold copy and gives the visible text exactly that width. The regular Korean font adds 3% of the font size between letters; `KoreanBoldFontFix` did not copy this value, so the hidden copy, and with it the box, was too narrow. In the bilingual edition the wider bold Latin letters made up for it. The bold typeface now has the same spacing. The purchase button of 2.4.6 had this cause too, so `ButtonEllipsisFix` was removed; its old line in the configuration file has no effect.
+
+A scan of all 4,902 texts in the game files found 25 labels of this kind, all covered by the correction, and two other places where Korean did not fit. `ItemShortNameFix` now also shrinks names below the quick slots, such as 알루미늄 부목. The slot for a grenade launcher in the weapon window is now called 유탄발사기 instead of 총열 하부 유탄발사기 (`MOD_LAUNCHER`, commit `19528acb3ad282792b9d175a4cce5333249b99c7` of `spt-korean-translate`, branch `spt-5.0`).
+
+A test plugin, not part of the package, checked the running game with an isolated server and copies of the profiles. With the old spacing all 13 map names and 14 flea market labels were cut off; with the new one none, and the nine checked bilingual map names fit as well. No text was cut off on the raid screens up to the start of the raid, the character screen with all its tabs, traders, flea market, presets, handbook, settings, hideout and an item window; the list of the messenger shortens its message previews on purpose. The first attempt at the quick slots failed in this check, because the compiler had copied the method we patched into another one. No raid was started, so the quick slots in a raid, which use the same class, were not seen.
+
+The isolated check with the official Windows x64 server of 5.0.0 matched all packaged values in both languages. All 21 Python tests and the contract project pass, and the builds report zero warnings. No SPT 4.1 server was at hand; the loader assembly it reads has the same code as in 3.0.0 except for the version number. The ZIP has the SHA-256 `dd061108bf1c6ea7f381f5e871cdd718f2fcee429f5b56d9a1ae64b3403096e8`. No GitHub release, tag or upload was created.
+
 ## Release 3.0.0 — 2026-12-27
 
 One ZIP, `SPT-KR-3.0.0.zip`, now serves SPT 3.8.3 to 5.0.0 and is installed the same way on every version. It holds the files of the published 2.1.1 ZIP unchanged and the parts for 5.0, whose texts are those of 2.4.8. The server mod was split, because SPT 4.1 reads the same mod folder and reports a critical error for an assembly built for 5.0: a loader built against SPT 4.1.0 does nothing on 4.1 and loads the 5.0 assembly from the subfolder `spt5` on 5.0. See decision 0010. The server console shows only the line of a successful start; the counts and the note on the bilingual edition are gone.
@@ -28,7 +38,7 @@ The isolated check with the official Windows x64 server matched all 51,919 packa
 
 ## SPT 5.0 localization 2.4.6 — 2026-12-26
 
-The purchase button of the flea market still showed `…` with 2.4.5, so the height of the line was not its cause. The game shows `…` alone when a label is too narrow; a line that is too tall disappears completely. The width of a button label comes from a second, hidden label, and it is too small for Korean. Why it is too small is not known. Of the 236 buttons of this kind in the scanned game files, 231 let the text pass the edge of the label and look right. The other five cut it off: purchase and remove an offer, add an offer, change and send. `ButtonEllipsisFix` makes them behave like the rest while a Korean language is active. No text changed.
+The purchase button of the flea market still showed `…` with 2.4.5, so the height of the line was not its cause. The game shows `…` alone when a label is too narrow; a line that is too tall disappears completely. The width of a button label comes from a second, hidden label, and it is too small for Korean. Why it is too small was found in 3.0.1. Of the 236 buttons of this kind in the scanned game files, 231 let the text pass the edge of the label and look right. The other five cut it off: purchase and remove an offer, add an offer, change and send. `ButtonEllipsisFix` makes them behave like the rest while a Korean language is active. No text changed.
 
 The isolated check with the official Windows x64 server matched all 51,919 packaged values in both languages and the answers to the game's requests. The contract project and all 17 Python tests pass, and the builds report zero warnings. The button was confirmed in the game. No GitHub release, tag or upload was created.
 

@@ -1,6 +1,6 @@
 # Client-side localization for SPT 3.8.3–4.1.5 — 2.1.1
 
-Release 3.0.0 ships this plugin unchanged, together with [the parts for SPT 5.0](server-locale-5.0.md). To rebuild it, use `tools/package_client_release.py`.
+Release 3.0.1 ships this plugin unchanged, together with [the parts for SPT 5.0](server-locale-5.0.md). To rebuild it, use `tools/package_client_release.py`.
 
 The former prototype is the implementation shipped in the unified 2.1.1 release. The historical source/document filenames are retained. See the [installation guide](releases/2.1.1-install.md) for migration and rollback. These are the explicit source profiles:
 

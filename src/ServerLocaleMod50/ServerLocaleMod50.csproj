@@ -4,7 +4,7 @@
         <TargetFramework>net10.0</TargetFramework>
         <RootNamespace>GoLani.KoreanLocalization</RootNamespace>
         <AssemblyName>GoLani.KoreanLocalization.Server50</AssemblyName>
-        <Version>3.0.0</Version>
+        <Version>3.0.1</Version>
         <Authors>Golani</Authors>
         <Description>SPT 5.0 part of the Korean localization server mod</Description>
         <ImplicitUsings>enable</ImplicitUsings>

@@ -1,13 +1,13 @@
 # SPT Korean Localization / SPT 한글화 프로젝트
 
-[Releases](../../releases) · [Issues](../../issues) · [설치 안내](docs/releases/3.0.0-install.md)
+[Releases](../../releases) · [Issues](../../issues) · [설치 안내](docs/releases/3.0.1-install.md)
 
-Golani가 제작하고 Gomeng이 배포를 돕는 SPT 한글화 프로젝트입니다. **`SPT-KR-3.0.0.zip` 하나**로 SPT 3.8.3부터 5.0.0까지 설치할 수 있고, 기본 한글판과 한영 병기판, 한국어 화면 보정을 함께 제공합니다.
+Golani가 제작하고 Gomeng이 배포를 돕는 SPT 한글화 프로젝트입니다. **`SPT-KR-3.0.1.zip` 하나**로 SPT 3.8.3부터 5.0.0까지 설치할 수 있고, 기본 한글판과 한영 병기판, 한국어 화면 보정을 함께 제공합니다.
 
 ## 설치와 업데이트
 
 1. 게임과 서버를 종료합니다.
-2. 이전에 쓰던 한글화 모드를 제거합니다. 지울 폴더는 [설치 안내](docs/releases/3.0.0-install.md)에 버전별로 적혀 있습니다.
+2. 이전에 쓰던 한글화 모드를 제거합니다. 지울 폴더는 [설치 안내](docs/releases/3.0.1-install.md)에 버전별로 적혀 있습니다.
 3. ZIP 안의 **BepInEx와 SPT_Runtime 폴더를 `EscapeFromTarkov.exe`가 있는 게임 폴더로** 끌어다 놓습니다. 모든 SPT 버전에서 방법이 같습니다.
 4. 평소처럼 서버와 게임을 실행하고 `설정 > 게임 > 인터페이스 언어`에서 `한국어 (Korean)` 또는 `한국어 (한영 병기)`를 선택합니다.
 
@@ -56,11 +56,11 @@ gh release download v.2.1.1 -p SPT-KR-2.1.1.zip -D artifacts\older
 python .\tools\package_release.py --game-root D:\SPT
 ```
 
-두 번째 명령은 `make-release-packages.bat`으로도 실행할 수 있습니다. 결과는 `artifacts/release-3.0.0`에 저장되며 Git에 포함하지 않습니다. 실제 서버로 검사하는 방법은 [운영 문서](docs/operations.md)에 있습니다.
+두 번째 명령은 `make-release-packages.bat`으로도 실행할 수 있습니다. 결과는 `artifacts/release-3.0.1`에 저장되며 Git에 포함하지 않습니다. 실제 서버로 검사하는 방법은 [운영 문서](docs/operations.md)에 있습니다.
 
 ## English
 
-Version 3.0.0 is one package for SPT 3.8.3 to 5.0.0. Close the game and the server, remove the previous Korean mod, and copy the BepInEx and SPT_Runtime folders of `SPT-KR-3.0.0.zip` into the game root. The steps are the same for every version; only the part for the installed version becomes active. Select `한국어 (Korean)` or `한국어 (한영 병기)` in the game settings. The first one shows English in quest names and objectives, item-description headers and raid exits; the second one adds it to item, achievement and location names. The files for 3.8.3–4.1.5 are those of 2.1.1, so users of these versions do not need to update. Select `한국어 (Korean)` before removing the mod.
+Version 3.0.1 is one package for SPT 3.8.3 to 5.0.0. Close the game and the server, remove the previous Korean mod, and copy the BepInEx and SPT_Runtime folders of `SPT-KR-3.0.1.zip` into the game root. The steps are the same for every version; only the part for the installed version becomes active. Select `한국어 (Korean)` or `한국어 (한영 병기)` in the game settings. The first one shows English in quest names and objectives, item-description headers and raid exits; the second one adds it to item, achievement and location names. The files for 3.8.3–4.1.5 are those of 2.1.1, so users of these versions do not need to update. Select `한국어 (Korean)` before removing the mod.
 
 ## 라이선스 및 제보
 

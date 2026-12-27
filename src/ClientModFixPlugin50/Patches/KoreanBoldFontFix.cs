@@ -161,6 +161,9 @@ internal static class KoreanBoldFontFix
         bold.normalStyle = korean.boldStyle;
         bold.boldStyle = korean.boldStyle;
         bold.boldSpacing = korean.boldSpacing;
+
+        // The game measures many labels with a hidden bold copy. A narrower bold typeface would cut them off with "…".
+        bold.normalSpacingOffset = korean.normalSpacingOffset;
         var weight = korean.material.GetFloat(ShaderUtilities.ID_WeightBold);
         bold.material.SetFloat(ShaderUtilities.ID_WeightNormal, weight);
         bold.material.SetFloat(ShaderUtilities.ID_WeightBold, weight);

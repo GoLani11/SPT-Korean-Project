@@ -7,7 +7,7 @@ The BepInEx identity remains `com.GoLani.koreanpatchfix` in both client plugins,
 ## Package Names
 
 ```text
-SPT-KR-3.0.0.zip
+SPT-KR-3.0.1.zip
 ```
 
 `tools/package_release.py` produces it. It holds the 23 files of the published `SPT-KR-2.1.1.zip` unchanged (SHA-256 `0d3316cfbb276f04207dd31dc7c30d15f8e67af7b20e8faa2748a17a882dc596`) and eleven files for SPT 5.0.

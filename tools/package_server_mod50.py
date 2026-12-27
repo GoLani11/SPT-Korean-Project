@@ -17,7 +17,7 @@ import zipfile
 from package_release_versions import resolve_dotnet
 
 ROOT = Path(__file__).resolve().parents[1]
-MOD_VERSION = "3.0.0"
+MOD_VERSION = "3.0.1"
 # Registered on the Forge, which compares it with the server mod and the client plugin without regard to case.
 MOD_GUID = "com.golani.koreanpatchfix"
 SPT_VERSION = "5.0.0"

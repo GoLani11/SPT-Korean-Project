@@ -9,7 +9,7 @@ gh release download v.2.1.1 -p SPT-KR-2.1.1.zip -D artifacts\older
 python .\tools\package_release.py --game-root D:\SPT
 ```
 
-`make-release-packages.bat` runs the second command. The SDK in `artifacts/dotnet10` is used first if there is one. The result is `artifacts/release-3.0.0`.
+`make-release-packages.bat` runs the second command. The SDK in `artifacts/dotnet10` is used first if there is one. The result is `artifacts/release-3.0.1`.
 
 Then install the ZIP into isolated copies of real servers. Both copies must have no mods and no profiles, and each needs its own port in `SPT_Data/configs/http.json`:
 
@@ -41,7 +41,7 @@ python -m unittest discover -s tests -p "test_*.py"
 
 ## Runtime and handoff verification
 
-Follow the [installation guide](releases/3.0.0-install.md), including removing previous Korean server modules and duplicate DLLs. Use the normal launcher. Verify adjacent language choices, immediate switching, persisted selection and the adjusted UI. On 3.8.3–4.1.5 check the game BepInEx log for version 2.1.1 and locale initialization; individual UI fixes report enabled/unavailable/failed separately. Features absent on older games may be unavailable normally.
+Follow the [installation guide](releases/3.0.1-install.md), including removing previous Korean server modules and duplicate DLLs. Use the normal launcher. Verify adjacent language choices, immediate switching, persisted selection and the adjusted UI. On 3.8.3–4.1.5 check the game BepInEx log for version 2.1.1 and locale initialization; individual UI fixes report enabled/unavailable/failed separately. Features absent on older games may be unavailable normally.
 
 Metadata inspection and managed runtime fixtures do not render fonts or game screens. Record missing installations and visual coverage limits explicitly. Current coverage is listed in [status](tracking/status.md). A simulated future patch is not an actual future-client test.
 
