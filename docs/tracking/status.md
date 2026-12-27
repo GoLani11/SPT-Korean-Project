@@ -1,6 +1,6 @@
 # Status
 
-## Release 3.0.1, ready but not published — 2026-12-27
+## Release 3.0.1 — 2026-12-27
 
 In the Korean-only edition the map selection of SPT 5.0 showed `…` instead of map names. The cause was our own bold typeface. The game measures the text of many buttons and tabs with a hidden bold copy and gives the visible text exactly that width. The regular Korean font adds 3% of the font size between letters; `KoreanBoldFontFix` did not copy this value, so the hidden copy, and with it the box, was too narrow. In the bilingual edition the wider bold Latin letters made up for it. The bold typeface now has the same spacing. The purchase button of 2.4.6 had this cause too, so `ButtonEllipsisFix` was removed; its old line in the configuration file has no effect.
 
@@ -8,7 +8,9 @@ A scan of all 4,902 texts in the game files found 25 labels of this kind, all co
 
 A test plugin, not part of the package, checked the running game with an isolated server and copies of the profiles. With the old spacing all 13 map names and 14 flea market labels were cut off; with the new one none, and the nine checked bilingual map names fit as well. No text was cut off on the raid screens up to the start of the raid, the character screen with all its tabs, traders, flea market, presets, handbook, settings, hideout and an item window; the list of the messenger shortens its message previews on purpose. The first attempt at the quick slots failed in this check, because the compiler had copied the method we patched into another one. No raid was started, so the quick slots in a raid, which use the same class, were not seen.
 
-The isolated check with the official Windows x64 server of 5.0.0 matched all packaged values in both languages. All 21 Python tests and the contract project pass, and the builds report zero warnings. No SPT 4.1 server was at hand; the loader assembly it reads has the same code as in 3.0.0 except for the version number. The ZIP has the SHA-256 `dd061108bf1c6ea7f381f5e871cdd718f2fcee429f5b56d9a1ae64b3403096e8`. No GitHub release, tag or upload was created.
+The isolated check with the official Windows x64 server of 5.0.0 matched all packaged values in both languages. All 21 Python tests and the contract project pass, and the builds report zero warnings. No SPT 4.1 server was at hand; the loader assembly it reads has the same code as in 3.0.0 except for the version number. The ZIP has the SHA-256 `dd061108bf1c6ea7f381f5e871cdd718f2fcee429f5b56d9a1ae64b3403096e8`.
+
+The author approved the publication on 2026-12-27: GitHub release `v.3.0.1` from `main`, with `SPT-KR-3.0.1.zip` as its only file.
 
 ## Release 3.0.0 — 2026-12-27
 
