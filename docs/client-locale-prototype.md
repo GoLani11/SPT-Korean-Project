@@ -1,4 +1,6 @@
-# Client-side localization — 2.1.1
+# Client-side localization for SPT 3.8.3–4.1.5 — 2.1.1
+
+Release 3.0.0 ships this plugin unchanged, together with [the parts for SPT 5.0](server-locale-5.0.md). To rebuild it, use `tools/package_client_release.py`.
 
 The former prototype is the implementation shipped in the unified 2.1.1 release. The historical source/document filenames are retained. See the [installation guide](releases/2.1.1-install.md) for migration and rollback. These are the explicit source profiles:
 
@@ -57,7 +59,7 @@ The server's HTTP language list and locale endpoints remain unchanged. This appr
 Use the .NET 10 SDK and a Windows host with .NET Framework 4.8. WSL is supported through Windows interop. The sibling translation repository and a 3.8.3 reference client are required. Game installations are discovered as `D:/SPT_<version>` and `D:/SPT` for 4.1.5; `--installations-root` changes the common parent.
 
 ```powershell
-python .\tools\package_release.py --spt-383-root D:\SPT_3.8.3 --spt-415-root D:\SPT
+python .\tools\package_client_release.py --spt-383-root D:\SPT_3.8.3 --spt-415-root D:\SPT
 ```
 
 Use `--dotnet` to select an SDK executable and `--translation-root` to select the translation checkout. Add `--no-archive` to stage and verify the files for direct copying without creating a ZIP. The command rebuilds the plugin and contract executable, verifies the real client metadata and payloads, and executes the actual Harmony patches against a native-flow fixture in isolated processes: Windows .NET Framework and every complete installation's bundled Unity Mono runtime. Missing clients are explicitly reported as payload/fixture-only coverage; they are never marked as installed-client probes. It then verifies staged files and, unless disabled, creates and verifies the common client ZIP. Release mode also extracts the archive and runs the Windows locale contract on its actual contents. No server companion is built.

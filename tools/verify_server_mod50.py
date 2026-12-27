@@ -1,10 +1,17 @@
-"""Install the packaged mod into an isolated SPT 5.0 server and compare every text of both languages."""
+"""Install the packaged server mod into an isolated server.
+
+On SPT 5.0 every text of both languages is compared. On SPT 4.1, which reads the same mod folder, the mod must load
+without a message and change nothing.
+"""
 from __future__ import annotations
 
 import argparse
+from collections.abc import Iterator
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path, PurePosixPath
+import re
 import shutil
 import ssl
 import subprocess
@@ -13,12 +20,16 @@ import urllib.error
 import urllib.request
 import zipfile
 
+from package_release_versions import resolve_dotnet
 from package_server_mod50 import (
-    ARCHIVE_NAME, BILINGUAL_SOURCES, MOD_FOLDER, MOD_VERSION, ROOT, SOURCES, run
+    ARCHIVE_NAME, BILINGUAL_SOURCES, MOD_FOLDER, MOD_VERSION, ROOT, SOURCES, SPT50_FOLDER, run
 )
 
 PROBE = ROOT / "tests/ServerLocale50Probe"
 PROBE_DLL = "ServerLocale50Probe.dll"
+# The server writes the class of a message into its log, so messages of this mod can be told from others.
+LOGGER_NAME = "[GoLani.KoreanLocalization."
+START_MESSAGE = "고라니 SPT 한글화 프로젝트가 정상적으로 적용되었습니다. 재밌는 SPT 되세요!"
 LANGUAGE_NAMES = {"kr": "한국어 (Korean)", "kr-en": "한국어 (한영 병기)"}
 OTHER_MOD_KEY = "korean-probe text"
 # The probe adds this to two texts of the game before most mods load. It must survive in both languages.
@@ -136,71 +147,123 @@ def with_later_changes(packaged: dict[str, dict[str, dict[str, str]]]) -> dict[s
     }
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--server-root", type=Path, required=True, help="isolated copy containing SPT_Data")
-    parser.add_argument("--server", required=True, help="server executable or DLL name inside --server-root")
-    parser.add_argument("--dotnet", default=shutil.which("dotnet") or "dotnet", help=".NET 10 SDK executable")
-    parser.add_argument("--package", type=Path, default=ROOT / f"artifacts/release-{MOD_VERSION}-spt5/{ARCHIVE_NAME}")
-    parser.add_argument("--timeout", type=int, default=240)
-    args = parser.parse_args()
-
-    root = args.server_root.resolve()
+def install(package: Path, root: Path) -> Path:
+    """Copy the server part of the release into an isolated server that has no mods and profiles."""
     mods = root / "user/mods"
     if (mods.exists() and any(mods.iterdir())) or any((root / "user/profiles").glob("*.json")):
         raise SystemExit("Use an isolated server copy: user/mods and user/profiles must be empty.")
-
-    run(args.dotnet, "build", str(PROBE), "-c", "Release", "-v", "minimal")
+    shutil.rmtree(root / "user/logs", ignore_errors=True)
     installed = mods / MOD_FOLDER.name
-    probe = mods / "ServerLocale50Probe"
-    log_path = ROOT / "artifacts/verify-server50.log"
-    log_path.parent.mkdir(parents=True, exist_ok=True)
-    process = None
-    try:
-        with zipfile.ZipFile(args.package) as package:
-            for name in package.namelist():
-                if not PurePosixPath(name).is_relative_to(MOD_FOLDER):
-                    continue
+    with zipfile.ZipFile(package) as archive:
+        for name in archive.namelist():
+            if PurePosixPath(name).is_relative_to(MOD_FOLDER):
                 target = installed / PurePosixPath(name).relative_to(MOD_FOLDER)
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(package.read(name))
-        probe.mkdir(parents=True)
-        shutil.copy2(ROOT / "artifacts/bin/ServerLocale50Probe/Release" / PROBE_DLL, probe)
+                target.write_bytes(archive.read(name))
+    return installed
 
-        command = [str(root / args.server)]
-        if args.server.endswith(".dll"):
-            command.insert(0, args.dotnet)
-        with log_path.open("w", encoding="utf-8") as log:
-            # The Windows server needs its own console and exits when its output is redirected.
-            options = (
-                {"creationflags": subprocess.CREATE_NEW_CONSOLE} if os.name == "nt"
-                else {"stdout": log, "stderr": subprocess.STDOUT}
-            )
-            process = subprocess.Popen(command, cwd=root, **options)
-            deadline = time.monotonic() + args.timeout
-            while not (probe / "report.json").exists():
-                if process.poll() is not None:
-                    raise SystemExit(f"Server exited early ({process.returncode}); see {log_path}")
-                if time.monotonic() > deadline:
-                    raise SystemExit(f"Server did not finish loading; see {log_path}")
-                time.sleep(1)
-        report = json.loads((probe / "report.json").read_text(encoding="utf-8"))
-        expected = with_later_changes(packaged_texts(installed / "locale"))
-        result = check_report(report, expected)
-        http = json.loads((root / "SPT_Data/configs/http.json").read_text(encoding="utf-8"))
-        check_responses(f"{http['ip']}:{http['port']}", expected, deadline)
+
+@contextmanager
+def running_server(root: Path, server: str, dotnet: str) -> Iterator[subprocess.Popen]:
+    command = [str(root / server)]
+    if server.endswith(".dll"):
+        command.insert(0, dotnet)
+    # The Windows server needs its own console and exits when its output is redirected.
+    options = (
+        {"creationflags": subprocess.CREATE_NEW_CONSOLE} if os.name == "nt"
+        else {"stdout": subprocess.DEVNULL, "stderr": subprocess.STDOUT}
+    )
+    process = subprocess.Popen(command, cwd=root, **options)
+    try:
+        yield process
     finally:
-        if process is not None and process.poll() is None:
+        if process.poll() is None:
             process.terminate()
             try:
                 process.wait(20)
             except subprocess.TimeoutExpired:
                 process.kill()
+
+
+def server_address(root: Path) -> str:
+    http = json.loads((root / "SPT_Data/configs/http.json").read_text(encoding="utf-8"))
+    return f"{http['ip']}:{http['port']}"
+
+
+def read_log(root: Path) -> list[str]:
+    """Return the log of the last start. The server writes there what it shows on its console."""
+    files = sorted((root / "user/logs/spt").glob("*.log"))
+    return [line for file in files for line in file.read_text(encoding="utf-8", errors="replace").splitlines()]
+
+
+def own_messages(lines: list[str]) -> list[str]:
+    return [line.split("] ", 1)[-1] for line in lines if LOGGER_NAME in line]
+
+
+def verify_spt50(root: Path, server: str, dotnet: str, package: Path, timeout: int) -> dict:
+    run(dotnet, "build", str(PROBE), "-c", "Release", "-v", "minimal")
+    installed = install(package, root)
+    probe = installed.parent / "ServerLocale50Probe"
+    try:
+        probe.mkdir(parents=True)
+        shutil.copy2(ROOT / "artifacts/bin/ServerLocale50Probe/Release" / PROBE_DLL, probe)
+        with running_server(root, server, dotnet) as process:
+            deadline = time.monotonic() + timeout
+            while not (probe / "report.json").exists():
+                if process.poll() is not None:
+                    raise SystemExit(f"Server exited early ({process.returncode}); see {root / 'user/logs'}")
+                if time.monotonic() > deadline:
+                    raise SystemExit(f"Server did not finish loading; see {root / 'user/logs'}")
+                time.sleep(1)
+            report = json.loads((probe / "report.json").read_text(encoding="utf-8"))
+            locale = installed / SPT50_FOLDER.relative_to(MOD_FOLDER) / "locale"
+            expected = with_later_changes(packaged_texts(locale))
+            result = check_report(report, expected)
+            check_responses(server_address(root), expected, deadline)
+        messages = own_messages(read_log(root))
+        if messages != [START_MESSAGE]:
+            raise SystemExit(f"A normal start must show one line of this mod: {messages}")
+        return result
+    finally:
         shutil.rmtree(installed, ignore_errors=True)
         shutil.rmtree(probe, ignore_errors=True)
 
+
+def verify_spt41(root: Path, server: str, dotnet: str, package: Path, timeout: int) -> dict:
+    """On SPT 4.1 the client plugin supplies the texts. The server must load the mod without a word and change nothing."""
+    installed = install(package, root)
+    try:
+        with running_server(root, server, dotnet) as process:
+            languages = fetch(server_address(root), "/client/languages", time.monotonic() + timeout)
+            if process.poll() is not None:
+                raise SystemExit(f"Server exited early ({process.returncode}); see {root / 'user/logs'}")
+        lines = read_log(root)
+        loaded = [line for line in lines if "com.golani.korean" in line and MOD_VERSION in line]
+        problems = [line for line in lines if re.match(r"\[[^]]*\]\[(Warning|Error|Critical)\]", line)]
+        if len(loaded) != 1 or problems or own_messages(lines):
+            raise SystemExit(f"Loaded: {loaded}\nProblems: {problems}\nMessages: {own_messages(lines)}")
+        if "kr-en" in languages:
+            raise SystemExit("The server mod changed the languages of SPT 4.1")
+        return {"loaded": loaded[0], "languages": len(languages)}
+    finally:
+        shutil.rmtree(installed, ignore_errors=True)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--server-root", type=Path, required=True, help="isolated copy containing SPT_Data")
+    parser.add_argument("--server", required=True, help="server executable or DLL name inside --server-root")
+    parser.add_argument("--spt", choices=("5.0", "4.1"), default="5.0", help="version of the server")
+    parser.add_argument("--dotnet", help=".NET 10 SDK executable; the default is artifacts/dotnet10, then the PATH")
+    parser.add_argument("--package", type=Path, default=ROOT / f"artifacts/release-{MOD_VERSION}/{ARCHIVE_NAME}")
+    parser.add_argument("--timeout", type=int, default=240)
+    args = parser.parse_args()
+
+    verify = verify_spt50 if args.spt == "5.0" else verify_spt41
+    dotnet = resolve_dotnet(args.dotnet, ROOT)
+    result = verify(args.server_root.resolve(), args.server, dotnet, args.package, args.timeout)
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    print("SPT50 SERVER VERIFICATION PASS")
+    print(f"SPT {args.spt} SERVER VERIFICATION PASS")
 
 
 if __name__ == "__main__":

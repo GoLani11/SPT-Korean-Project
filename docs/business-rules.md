@@ -2,23 +2,23 @@
 
 ## Release format and compatibility
 
-2.1.1 uses one plugin-only ZIP, `SPT-KR-2.1.1.zip`, containing both Korean and Korean–English modes. Users install the BepInEx folder at the game root. No installer, server mod, status companion, game executable, save or personal configuration is included.
+One ZIP, `SPT-KR-3.0.0.zip`, serves every supported SPT version and contains both Korean and Korean–English modes. Users copy the BepInEx and SPT_Runtime folders into the game root, with the same steps for every version. A part for another version must stay silent and change nothing. No installer, game executable, save or personal configuration is included.
 
-Explicit SPT profiles are 3.8.3, 3.9.8, 3.10.5, 3.11.4, 4.0.13, 4.1.0, 4.1.2, 4.1.3 and 4.1.5. Unlisted stable patches from 4.1.2 up to, but excluding, 4.2.0 require matching EFT build, English source and native hooks. Exact profiles cannot silently fall back after a validation failure. 4.1.1, prereleases and other unlisted families are rejected.
+SPT 5.0.0 is served by a server mod and its own client plugin. For the older plugin, explicit SPT profiles are 3.8.3, 3.9.8, 3.10.5, 3.11.4, 4.0.13, 4.1.0, 4.1.2, 4.1.3 and 4.1.5. Unlisted stable patches from 4.1.2 up to, but excluding, 4.2.0 require matching EFT build, English source and native hooks. Exact profiles cannot silently fall back after a validation failure. 4.1.1, prereleases and other unlisted families are rejected.
 
-The matching local server database is required. A remote-server-only client is outside the supported installation model. Runtime fixture coverage must be distinguished from actual installed-client inspection and visual testing.
+For 3.8.3–4.1.5 the matching local server database is required. A remote-server-only client is outside the supported installation model. Runtime fixture coverage must be distinguished from actual installed-client inspection and visual testing.
 
 ## Translation ownership and behavior
 
 Locale files come from generated outputs of the sibling `spt-korean-translate` repository. Do not hand-edit duplicate translation snapshots here. Payload hashes, key order and the installed English key/value set must validate before localization starts.
 
-The client provides adjacent native language choices and switching without restart, preserves unknown mod keys and does not rewrite server databases. Already-rendered server/mod messages are not guaranteed to be translated. The game log reports version and initialization results; there is no separate server startup notice.
+The client provides adjacent native language choices and switching without restart, preserves unknown mod keys and does not rewrite server databases. Already-rendered server/mod messages are not guaranteed to be translated. On 5.0 the server console shows one line after a successful start, and more only when something is wrong. On older versions the game log reports version and initialization results; the server console shows nothing of this mod's own.
 
 ## Updating and publication
 
-Users back up and remove old Korean server modules, test status companions and duplicate client DLLs before installing. Backups must be outside mod/plugin discovery paths. See [installation and rollback](releases/2.1.1-install.md).
+Users back up and remove old Korean server modules, test status companions and duplicate client DLLs before installing. Backups must be outside mod/plugin discovery paths. See [installation and removal](releases/3.0.0-install.md).
 
-The release is prepared locally before publication. Ordinary source commits and pushes do not publish a GitHub release. The author creates the release/tag and uploads the verified ZIP following [upload instructions](releases/2.1.1-upload-instructions.md).
+The release is prepared locally before publication. Ordinary source commits and pushes do not publish a GitHub release. A release is published only after the author has approved it, with the verified ZIP and the [release notes](releases/3.0.0-release-notes.md).
 
 ## Automatic preservation of mod text (2.1.1)
 

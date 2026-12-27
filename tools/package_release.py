@@ -1,5 +1,5 @@
-"""Build the single plugin-only SPT Korean Localization 2.1.1 release ZIP."""
-from package_client_locale_prototype import main
+"""Build the single release ZIP for SPT 3.8.3-5.0."""
+from package_server_mod50 import main
 
 if __name__ == "__main__":
-    main(release_build=True)
+    main()

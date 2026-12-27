@@ -1,10 +1,16 @@
 # Status
 
+## Release 3.0.0 — 2026-12-27
+
+One ZIP, `SPT-KR-3.0.0.zip`, now serves SPT 3.8.3 to 5.0.0 and is installed the same way on every version. It holds the files of the published 2.1.1 ZIP unchanged and the parts for 5.0, whose texts are those of 2.4.8. The server mod was split, because SPT 4.1 reads the same mod folder and reports a critical error for an assembly built for 5.0: a loader built against SPT 4.1.0 does nothing on 4.1 and loads the 5.0 assembly from the subfolder `spt5` on 5.0. See decision 0010. The server console shows only the line of a successful start; the counts and the note on the bilingual edition are gone.
+
+The isolated check with the official Windows x64 server of 5.0.0 matched all 51,919 packaged values in both languages, with the exceptions described for 2.4.7, and found exactly one line of this mod in the log. The official 4.1.2 server loaded the mod without a warning or error and kept its languages; with 2.4.8 it reported a critical error. The plugin filters of BepInEx 5.4.23.5 and BepInEx 6 each accept only their own plugin. The contract project and all 20 Python tests pass, and the builds report zero warnings. No game client older than 5.0 was available, so the ZIP was not started in those games; their files are byte-identical to 2.1.1.
+
 ## SPT 5.0 localization 2.4.8 — 2026-12-27
 
 The names in the hideout customization menu follow one pattern. Walls, floors and ceilings now all end in 벽, 바닥 or 천장 (`벽돌` → `벽돌 벽`, `리놀륨` → `리놀륨 바닥`; only the wallpaper ends in 벽지). Posters, which mixed English titles, Korean titles and quotation marks, are all a Korean title followed by 포스터, as in 4.x. The tabs and headers use the same words as the items: 표적지 instead of 표적, 피규어 instead of 기념품. Decorations that had one name in the menu and another as a reward, although the Russian original uses the same one, now match. Three wrong names were corrected: Parquet, Geshen and a ceiling that showed `!!!TEMP!!!`. In all, 228 global texts and two shop texts changed; no code changed. The rules are in the translation guides of `spt-korean-translate`, branch `spt-5.0`, commit `2670775e61fd9343978c1eb59a279795e1c518ac`.
 
-The isolated check with the official Windows x64 server matched all 51,919 packaged values in both languages, with the exceptions described for 2.4.7, and the answers to the game's requests. The contract project and all 17 Python tests pass, and the builds report zero warnings. The new names have not been checked on rendered game screens. No GitHub release, tag or upload was created.
+The isolated check with the official Windows x64 server matched all 51,919 packaged values in both languages, with the exceptions described for 2.4.7, and the answers to the game's requests. The contract project and all 17 Python tests pass, and the builds report zero warnings. The new names were confirmed in the game on 2026-12-27. No GitHub release, tag or upload was created.
 
 ## SPT 5.0 localization 2.4.7 — 2026-12-26
 

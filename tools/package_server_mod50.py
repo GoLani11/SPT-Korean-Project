@@ -1,4 +1,8 @@
-"""Build, check and package the SPT 5.0 Korean server mod and its client plugin."""
+"""Build and check the SPT 5.0 parts and package them with the plugin for SPT 3.8.3-4.1.5 in one release ZIP.
+
+That plugin is the published 2.1.1 release, byte for byte. Its files do not get in the way of the 5.0 parts: BepInEx 5
+and 6 skip each other's plugins, and the server mod does nothing on SPT 4.1.
+"""
 from __future__ import annotations
 
 import argparse
@@ -7,23 +11,32 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import re
-import shutil
 import subprocess
 import zipfile
 
+from package_release_versions import resolve_dotnet
+
 ROOT = Path(__file__).resolve().parents[1]
-MOD_VERSION = "2.4.8"
+MOD_VERSION = "3.0.0"
 SPT_VERSION = "5.0.0"
+LOADER_NAME = "GoLani.KoreanLocalization.Server.dll"
 DLL_NAME = "GoLani.KoreanLocalization.Server50.dll"
 PLUGIN_NAME = "GoLani.KoreanModFix50.dll"
+LOADER_PROJECT = ROOT / "src/ServerLocaleLoader"
 PROJECT = ROOT / "src/ServerLocaleMod50"
 PLUGIN_PROJECT = ROOT / "src/ClientModFixPlugin50"
 CONTRACT = ROOT / "tests/ServerLocale50Contract"
 MOD_FOLDER = PurePosixPath("SPT_Runtime/user/mods/SPT-Korean")
+# The server searches only the top of the mod folder for assemblies.
+SPT50_FOLDER = MOD_FOLDER / "spt5"
 PLUGIN_FOLDER = PurePosixPath("BepInEx/plugins/SPT-Korean")
+OLDER_PLUGIN = PurePosixPath("BepInEx/plugins/GoLani.KoreanModFix.dll")
+OLDER_RELEASE = "v.2.1.1"
+OLDER_ARCHIVE = "SPT-KR-2.1.1.zip"
+OLDER_SHA256 = "0d3316cfbb276f04207dd31dc7c30d15f8e67af7b20e8faa2748a17a882dc596"
 SOURCES = ("global", "quests", "dialogue", "shop", "menu")
 BILINGUAL_SOURCES = ("global",)
-ARCHIVE_NAME = f"SPT-KR-{MOD_VERSION}-SPT5.0.zip"
+ARCHIVE_NAME = f"SPT-KR-{MOD_VERSION}.zip"
 ZIP_TIME = (1980, 1, 1, 0, 0, 0)
 
 
@@ -78,6 +91,19 @@ def check_bilingual(path: Path, korean: dict[str, str]) -> bytes:
     return (json.dumps(changed, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
 
 
+def read_older_release(archive: Path) -> dict[str, bytes]:
+    """Return the files for SPT 3.8.3-4.1.5 exactly as they were published."""
+    if not archive.is_file():
+        raise SystemExit(
+            f"{archive} is missing. Download it once:\n"
+            f"gh release download {OLDER_RELEASE} -p {OLDER_ARCHIVE} -D {archive.parent}"
+        )
+    if hashlib.sha256(archive.read_bytes()).hexdigest() != OLDER_SHA256:
+        raise SystemExit(f"{archive} is not the published {OLDER_ARCHIVE}")
+    with zipfile.ZipFile(archive) as package:
+        return {name: package.read(name) for name in package.namelist()}
+
+
 def write_archive(archive: Path, payloads: dict[str, bytes]) -> None:
     """Write a deterministic archive: sorted names, fixed time, fixed permissions."""
     archive.parent.mkdir(parents=True, exist_ok=True)
@@ -97,7 +123,7 @@ def verify_archive(archive: Path, payloads: dict[str, bytes]) -> None:
             raise SystemExit(f"Unexpected archive contents: {names}")
         for name in names:
             path = PurePosixPath(name)
-            inside = path.is_relative_to(MOD_FOLDER) or path.is_relative_to(PLUGIN_FOLDER)
+            inside = path == OLDER_PLUGIN or path.is_relative_to(MOD_FOLDER) or path.is_relative_to(PLUGIN_FOLDER)
             if not inside or ".." in path.parts or "\\" in name:
                 raise SystemExit(f"Unsafe archive path: {name}")
             if package.read(name) != payloads[name]:
@@ -105,10 +131,14 @@ def verify_archive(archive: Path, payloads: dict[str, bytes]) -> None:
 
 
 def check_version_consistency() -> None:
-    for project in (PROJECT / "ServerLocaleMod50.csproj", PLUGIN_PROJECT / "GoLani.KoreanModFix50.csproj"):
+    for project in (
+        LOADER_PROJECT / "ServerLocaleLoader.csproj",
+        PROJECT / "ServerLocaleMod50.csproj",
+        PLUGIN_PROJECT / "GoLani.KoreanModFix50.csproj",
+    ):
         if f"<Version>{MOD_VERSION}</Version>" not in project.read_text(encoding="utf-8"):
             raise SystemExit(f"{project.name}: version differs from the package version")
-    metadata = (PROJECT / "KoreanLocalizationMod.cs").read_text(encoding="utf-8")
+    metadata = (LOADER_PROJECT / "ModMetadata.cs").read_text(encoding="utf-8")
     if not re.search(rf'Version \{{ get; init; \}} = new\("{re.escape(MOD_VERSION)}"\)', metadata):
         raise SystemExit("Mod metadata version differs from the package version")
     if f'Version = "{MOD_VERSION}";' not in (PLUGIN_PROJECT / "Plugin.cs").read_text(encoding="utf-8"):
@@ -129,30 +159,37 @@ def run(dotnet: str, *arguments: str) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dotnet", default=shutil.which("dotnet") or "dotnet", help=".NET 10 SDK executable")
+    parser.add_argument("--dotnet", help=".NET 10 SDK executable; the default is artifacts/dotnet10, then the PATH")
     parser.add_argument("--translation-root", type=Path, default=ROOT.parent / "spt-korean-translate")
     parser.add_argument(
         "--game-root", type=Path, default=Path("D:/SPT"),
         help="SPT 5.0 game folder that was started once with BepInEx; the plugin is built against its assemblies",
     )
-    parser.add_argument("--out-dir", type=Path, default=ROOT / f"artifacts/release-{MOD_VERSION}-spt5")
+    parser.add_argument(
+        "--older-release", type=Path, default=ROOT / "artifacts/older" / OLDER_ARCHIVE,
+        help=f"the published {OLDER_ARCHIVE}, which holds the plugin for SPT 3.8.3-4.1.5",
+    )
+    parser.add_argument("--out-dir", type=Path, default=ROOT / f"artifacts/release-{MOD_VERSION}")
     args = parser.parse_args()
+    dotnet = resolve_dotnet(args.dotnet, ROOT)
 
     check_version_consistency()
     if not (args.game_root / "BepInEx/interop/Assembly-CSharp.dll").is_file():
         raise SystemExit(f"{args.game_root}: BepInEx/interop is missing; start the game once or set --game-root.")
-    payloads = {str(MOD_FOLDER / name): data for name, data in check_translations(args.translation_root).items()}
+    payloads = read_older_release(args.older_release)
+    payloads |= {str(SPT50_FOLDER / name): data for name, data in check_translations(args.translation_root).items()}
 
-    if "SPT50 LOCALE CONTRACT PASS" not in run(args.dotnet, "run", "--project", str(CONTRACT), "-c", "Release"):
+    if "SPT50 LOCALE CONTRACT PASS" not in run(dotnet, "run", "--project", str(CONTRACT), "-c", "Release"):
         raise SystemExit("Contract success marker was not returned; no package created.")
-    run(args.dotnet, "build", str(PROJECT), "-c", "Release", "-v", "minimal")
+    run(dotnet, "build", str(PROJECT), "-c", "Release", "-v", "minimal")
     run(
-        args.dotnet, "build", str(PLUGIN_PROJECT), "-c", "Release", "-v", "minimal",
+        dotnet, "build", str(PLUGIN_PROJECT), "-c", "Release", "-v", "minimal",
         f"-p:SptRoot={args.game_root.resolve()}",
     )
 
     binaries = ROOT / "artifacts/bin"
-    payloads[str(MOD_FOLDER / DLL_NAME)] = (binaries / "ServerLocaleMod50/Release" / DLL_NAME).read_bytes()
+    payloads[str(MOD_FOLDER / LOADER_NAME)] = (binaries / "ServerLocaleLoader/Release" / LOADER_NAME).read_bytes()
+    payloads[str(SPT50_FOLDER / DLL_NAME)] = (binaries / "ServerLocaleMod50/Release" / DLL_NAME).read_bytes()
     payloads[str(PLUGIN_FOLDER / PLUGIN_NAME)] = (
         binaries / "ClientModFixPlugin50/Release" / PLUGIN_NAME
     ).read_bytes()
@@ -168,10 +205,11 @@ def main() -> None:
     report = {
         "modVersion": MOD_VERSION,
         "sptVersion": SPT_VERSION,
+        "olderRelease": {"archive": OLDER_ARCHIVE, "sha256": OLDER_SHA256},
         "archive": ARCHIVE_NAME,
         "sha256": digest,
         "translationCounts": {
-            name: len(json.loads(payloads[str(MOD_FOLDER / f"locale/{name}.kr.json")])) for name in SOURCES
+            name: len(json.loads(payloads[str(SPT50_FOLDER / f"locale/{name}.kr.json")])) for name in SOURCES
         },
         "files": {name: hashlib.sha256(value).hexdigest() for name, value in sorted(payloads.items())},
     }

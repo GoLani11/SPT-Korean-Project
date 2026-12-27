@@ -1,8 +1,10 @@
+import hashlib
 import json
 from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import zipfile
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -79,11 +81,31 @@ class ServerMod50PackageTests(unittest.TestCase):
                 package.check_translations(self.root)
             path.write_bytes(original)
 
+    def test_older_release_is_packaged_unchanged(self):
+        archive = self.root / package.OLDER_ARCHIVE
+        with self.assertRaises(SystemExit):
+            package.read_older_release(archive)
+        files = {str(package.OLDER_PLUGIN): b"plugin", str(package.PLUGIN_FOLDER / "manifest.json"): b"{}"}
+        package.write_archive(archive, files)
+        with self.assertRaises(SystemExit):
+            package.read_older_release(archive)
+        with mock.patch.object(package, "OLDER_SHA256", hashlib.sha256(archive.read_bytes()).hexdigest()):
+            self.assertEqual(package.read_older_release(archive), files)
+
+    def test_server_finds_only_the_loader_at_the_top_of_the_mod_folder(self):
+        # SPT 4.1 stops loading the mod when it finds the assembly for 5.0 there.
+        self.assertEqual(package.SPT50_FOLDER.parent, package.MOD_FOLDER)
+        loader = (package.LOADER_PROJECT / "KoreanLocalizationMod.cs").read_text(encoding="utf-8")
+        self.assertIn(f'"{package.SPT50_FOLDER.name}/{package.DLL_NAME}"', loader)
+        project = (package.LOADER_PROJECT / "ServerLocaleLoader.csproj").read_text(encoding="utf-8")
+        self.assertIn('Include="SPTarkov.Server.Core" Version="4.1.0"', project)
+
     def test_archive_is_deterministic_and_stays_in_the_two_folders(self):
         payloads = {
-            str(package.MOD_FOLDER / "mod.dll"): b"dll",
-            str(package.MOD_FOLDER / "locale/global.kr.json"): b"{}",
+            str(package.MOD_FOLDER / package.LOADER_NAME): b"dll",
+            str(package.SPT50_FOLDER / "locale/global.kr.json"): b"{}",
             str(package.PLUGIN_FOLDER / package.PLUGIN_NAME): b"plugin",
+            str(package.OLDER_PLUGIN): b"older plugin",
         }
         archives = [self.root / f"{index}.zip" for index in (1, 2)]
         for archive in archives:
@@ -101,6 +123,13 @@ class ServerMod50PackageTests(unittest.TestCase):
 
     def test_versions_match(self):
         package.check_version_consistency()
+
+    def test_only_messages_of_this_mod_are_collected(self):
+        lines = [
+            f"[2026-12-27 09:00:00.000][Information]{verify.LOGGER_NAME}KoreanLocalizationMod] {verify.START_MESSAGE}",
+            "[2026-12-27 09:00:00.000][Information][SPTarkov.Server.Core] [GET] /client/languages",
+        ]
+        self.assertEqual(verify.own_messages(lines), [verify.START_MESSAGE])
 
     def test_server_comparison_detects_unserved_text(self):
         expected = {"menu": {"EXIT": "종료"}, "quests": {"q name": "퀘스트"}}

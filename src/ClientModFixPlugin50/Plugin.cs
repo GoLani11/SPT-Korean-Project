@@ -11,7 +11,7 @@ namespace GoLani.KoreanModFix50;
 public sealed class Plugin : BasePlugin
 {
     public const string Id = "com.GoLani.koreanpatchfix";
-    public const string Version = "2.4.8";
+    public const string Version = "3.0.0";
 
     private readonly Harmony _harmony = new(Id);
 
