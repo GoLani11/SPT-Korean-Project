@@ -22,7 +22,7 @@ import zipfile
 
 from package_release_versions import resolve_dotnet
 from package_server_mod50 import (
-    ARCHIVE_NAME, BILINGUAL_SOURCES, MOD_FOLDER, MOD_VERSION, ROOT, SOURCES, SPT50_FOLDER, run
+    ARCHIVE_NAME, BILINGUAL_SOURCES, MOD_FOLDER, MOD_GUID, MOD_VERSION, ROOT, SOURCES, SPT50_FOLDER, run
 )
 
 PROBE = ROOT / "tests/ServerLocale50Probe"
@@ -238,7 +238,7 @@ def verify_spt41(root: Path, server: str, dotnet: str, package: Path, timeout: i
             if process.poll() is not None:
                 raise SystemExit(f"Server exited early ({process.returncode}); see {root / 'user/logs'}")
         lines = read_log(root)
-        loaded = [line for line in lines if "com.golani.korean" in line and MOD_VERSION in line]
+        loaded = [line for line in lines if f"GUID: {MOD_GUID} " in line and MOD_VERSION in line]
         problems = [line for line in lines if re.match(r"\[[^]]*\]\[(Warning|Error|Critical)\]", line)]
         if len(loaded) != 1 or problems or own_messages(lines):
             raise SystemExit(f"Loaded: {loaded}\nProblems: {problems}\nMessages: {own_messages(lines)}")

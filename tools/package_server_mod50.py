@@ -18,6 +18,8 @@ from package_release_versions import resolve_dotnet
 
 ROOT = Path(__file__).resolve().parents[1]
 MOD_VERSION = "3.0.0"
+# Registered on the Forge, which compares it with the server mod and the client plugin without regard to case.
+MOD_GUID = "com.golani.koreanpatchfix"
 SPT_VERSION = "5.0.0"
 LOADER_NAME = "GoLani.KoreanLocalization.Server.dll"
 DLL_NAME = "GoLani.KoreanLocalization.Server50.dll"
@@ -145,6 +147,16 @@ def check_version_consistency() -> None:
         raise SystemExit("Plugin version differs from the package version")
 
 
+def check_guid_consistency() -> None:
+    for path, pattern in (
+        (LOADER_PROJECT / "ModMetadata.cs", r'ModGuid \{ get; init; \} = "([^"]+)"'),
+        (PLUGIN_PROJECT / "Plugin.cs", r'const string Id = "([^"]+)"'),
+    ):
+        found = re.findall(pattern, path.read_text(encoding="utf-8"))
+        if [guid.lower() for guid in found] != [MOD_GUID]:
+            raise SystemExit(f"{path.name}: GUID {found} differs from the one registered on the Forge ({MOD_GUID})")
+
+
 def run(dotnet: str, *arguments: str) -> str:
     environment = {**os.environ, "DOTNET_NOLOGO": "1", "DOTNET_CLI_TELEMETRY_OPTOUT": "1"}
     result = subprocess.run(
@@ -174,6 +186,7 @@ def main() -> None:
     dotnet = resolve_dotnet(args.dotnet, ROOT)
 
     check_version_consistency()
+    check_guid_consistency()
     if not (args.game_root / "BepInEx/interop/Assembly-CSharp.dll").is_file():
         raise SystemExit(f"{args.game_root}: BepInEx/interop is missing; start the game once or set --game-root.")
     payloads = read_older_release(args.older_release)

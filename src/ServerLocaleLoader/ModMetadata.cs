@@ -4,7 +4,8 @@ namespace GoLani.KoreanLocalization;
 
 public record ModMetadata : IModMetadata
 {
-    public string ModGuid { get; init; } = "com.golani.korean";
+    // The Forge accepts a release only if the server mod and the client plugin use the GUID registered there.
+    public string ModGuid { get; init; } = "com.golani.koreanpatchfix";
     public string Name { get; init; } = "SPT Korean Localization";
     public string Author { get; init; } = "Golani";
     public List<string>? Contributors { get; init; }

@@ -84,7 +84,8 @@ mod the server has no menu texts for `kr-en`.
 - The global locale uses a lazy-load transformer. Transformers run in the order they were added, so this one is
   first.
 - The game must be set to one of the two Korean languages. English and other languages are not modified.
-- The mod GUID stays `com.golani.korean` and the supported range is `>=4.1.0 <5.1.0`.
+- The mod GUID is `com.golani.koreanpatchfix`, the one registered on the Forge, and the supported range is
+  `>=4.1.0 <5.1.0`.
 
 ## Client plugin
 

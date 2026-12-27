@@ -124,6 +124,11 @@ class ServerMod50PackageTests(unittest.TestCase):
     def test_versions_match(self):
         package.check_version_consistency()
 
+    def test_server_mod_and_client_plugin_use_the_guid_of_the_forge(self):
+        package.check_guid_consistency()
+        with mock.patch.object(package, "MOD_GUID", "com.golani.korean"), self.assertRaises(SystemExit):
+            package.check_guid_consistency()
+
     def test_only_messages_of_this_mod_are_collected(self):
         lines = [
             f"[2026-12-27 09:00:00.000][Information]{verify.LOGGER_NAME}KoreanLocalizationMod] {verify.START_MESSAGE}",

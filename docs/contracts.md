@@ -2,7 +2,7 @@
 
 ## Stable Identities
 
-The BepInEx identity remains `com.GoLani.koreanpatchfix` in both client plugins, named `Korean Patch Fix` and `Korean Patch Fix for SPT 5.0`. The plugin for 3.8.3–4.1.5 has version `2.1.1`, the one for 5.0 the version of the release. The server mod keeps the GUID `com.golani.korean` of the earlier server mods, so an old copy left in the same server is reported as a duplicate instead of running twice.
+The BepInEx identity remains `com.GoLani.koreanpatchfix` in both client plugins, named `Korean Patch Fix` and `Korean Patch Fix for SPT 5.0`. The plugin for 3.8.3–4.1.5 has version `2.1.1`, the one for 5.0 the version of the release. The server mod uses the same GUID in lower case, `com.golani.koreanpatchfix`. It is the one registered on the Forge, which keeps a release hidden unless the server mod and the client plugin both declare it, regardless of case. The server mods up to 2.0.1 had the GUID `com.golani.korean`, so the server no longer reports a copy of them as a duplicate; the installation guide asks users to remove it.
 
 ## Package Names
 
