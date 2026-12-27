@@ -26,7 +26,7 @@ There are eleven: the loader DLL and two licenses in `SPT_Runtime/user/mods/SPT-
 
 A normal start on 5.0 shows exactly one line of this mod on the server console; missing or broken files add errors or warnings. On 4.1 the mod shows nothing and changes nothing.
 
- `global.kr-en.json` contains only the texts that differ from `global.kr.json`. The server offers `kr` and `kr-en` as separate languages. As in 4.x, `kr` keeps English in quest names and objectives, item-description headers and raid exits. See [the 5.0 localization](server-locale-5.0.md).
+`global.kr-en.json` contains only the texts that differ from `global.kr.json`. The server offers `kr` and `kr-en` as separate languages. As in 4.x, `kr` keeps English in quest names and objectives, item-description headers and raid exits. See [the 5.0 localization](server-locale-5.0.md).
 
 ## Archive Layouts
 
